@@ -30,7 +30,7 @@ export function buildMatchShareText(data: TournamentData, match: Match): string 
     if (inn2) lines.push(`• ${t2?.shortName}: ${inn2.runs}/${inn2.wickets} (${inn2.overs} ov)`);
     if (match.resultSummary) lines.push(`✅ ${match.resultSummary}`);
     if (match.motm) {
-      lines.push(`🏅 MOTM: ${match.motm.player} (${match.motm.performance})`);
+      lines.push(`🏅 Man of the Match: ${match.motm.player} (${match.motm.performance})`);
     }
   } else {
     lines.push(`📅 ${match.date} • ${match.time} • ${match.venue}`);

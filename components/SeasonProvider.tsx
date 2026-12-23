@@ -14,6 +14,11 @@ import {
   getTournamentData,
 } from "@/lib/seasons";
 import { computeStandings } from "@/lib/standings";
+import {
+  isFirebaseConfigured,
+  saveSeasonToCloud,
+  subscribeSeasonFromCloud,
+} from "@/lib/dataService";
 import { DICTIONARY, type Dictionary, type Lang } from "@/lib/i18n";
 import type {
   Match,
@@ -35,9 +40,13 @@ interface SeasonContextValue {
   t: Dictionary;
   toggleLang: () => void;
   hasCustomEdits: boolean;
+  cloudConfigured: boolean;
+  cloudSynced: boolean;
+  cloudMessage: string | null;
   updateMatch: (updatedMatch: Match) => void;
   replaceSeasonData: (nextData: TournamentData) => void;
   resetSeasonData: () => void;
+  seedCloudFromJson: () => Promise<{ ok: boolean; error?: string }>;
   upcomingSeasonNotice: string | null;
   dismissNotice: () => void;
 }
@@ -50,11 +59,15 @@ export function SeasonProvider({ children }: { children: React.ReactNode }) {
   const [customDataMap, setCustomDataMap] = useState<
     Record<string, TournamentData>
   >({});
+  const [cloudSynced, setCloudSynced] = useState<boolean>(false);
+  const [cloudMessage, setCloudMessage] = useState<string | null>(null);
   const [upcomingSeasonNotice, setUpcomingSeasonNotice] = useState<
     string | null
   >(null);
 
-  // Hydrate saved language and edited tournament data after mount (avoids SSR mismatch)
+  const cloudConfigured = isFirebaseConfigured();
+
+  // Hydrate saved language and localStorage edits after mount (avoids SSR mismatch)
   useEffect(() => {
     const timer = window.setTimeout(() => {
       try {
@@ -66,7 +79,10 @@ export function SeasonProvider({ children }: { children: React.ReactNode }) {
         if (raw) {
           const parsed = JSON.parse(raw) as TournamentData;
           if (parsed && Array.isArray(parsed.teams) && Array.isArray(parsed.matches)) {
-            setCustomDataMap({ [DEFAULT_SEASON_ID]: parsed });
+            setCustomDataMap((prev) => ({
+              ...prev,
+              [DEFAULT_SEASON_ID]: parsed,
+            }));
           }
         }
       } catch {
@@ -75,6 +91,26 @@ export function SeasonProvider({ children }: { children: React.ReactNode }) {
     }, 0);
     return () => window.clearTimeout(timer);
   }, []);
+
+  // Optional real-time Firestore listener when NEXT_PUBLIC_FIREBASE_* vars are set
+  useEffect(() => {
+    if (!cloudConfigured) return;
+    const unsub = subscribeSeasonFromCloud(seasonId, (remoteData) => {
+      setCustomDataMap((prev) => ({ ...prev, [seasonId]: remoteData }));
+      setCloudSynced(true);
+      try {
+        window.localStorage.setItem(
+          storageDataKey(seasonId),
+          JSON.stringify(remoteData)
+        );
+      } catch {
+        // Ignore storage errors
+      }
+    });
+    return () => {
+      if (unsub) unsub();
+    };
+  }, [cloudConfigured, seasonId]);
 
   const toggleLang = useCallback(() => {
     setLang((prev) => {
@@ -101,14 +137,27 @@ export function SeasonProvider({ children }: { children: React.ReactNode }) {
     setSeasonIdState(nextId);
   }, []);
 
-  const persistData = useCallback((sid: string, nextData: TournamentData) => {
-    setCustomDataMap((prev) => ({ ...prev, [sid]: nextData }));
-    try {
-      window.localStorage.setItem(storageDataKey(sid), JSON.stringify(nextData));
-    } catch {
-      // Ignore storage errors
-    }
-  }, []);
+  const persistData = useCallback(
+    (sid: string, nextData: TournamentData) => {
+      setCustomDataMap((prev) => ({ ...prev, [sid]: nextData }));
+      try {
+        window.localStorage.setItem(storageDataKey(sid), JSON.stringify(nextData));
+      } catch {
+        // Ignore storage errors
+      }
+      if (cloudConfigured) {
+        void saveSeasonToCloud(sid, nextData).then((res) => {
+          if (res.ok) {
+            setCloudSynced(true);
+            setCloudMessage("Synced live to Firebase Firestore.");
+          } else {
+            setCloudMessage(res.error ?? "Cloud sync failed; saved locally.");
+          }
+        });
+      }
+    },
+    [cloudConfigured]
+  );
 
   const updateMatch = useCallback(
     (updatedMatch: Match) => {
@@ -135,11 +184,23 @@ export function SeasonProvider({ children }: { children: React.ReactNode }) {
       delete copy[seasonId];
       return copy;
     });
+    setCloudMessage(null);
     try {
       window.localStorage.removeItem(storageDataKey(seasonId));
     } catch {
       // Ignore storage errors
     }
+  }, [seasonId]);
+
+  const seedCloudFromJson = useCallback(async () => {
+    const baseData = getTournamentData(seasonId);
+    const res = await saveSeasonToCloud(seasonId, baseData);
+    if (res.ok) {
+      setCloudSynced(true);
+      setCustomDataMap((prev) => ({ ...prev, [seasonId]: baseData }));
+      setCloudMessage("Seeded Firestore directly from npl_season4_data.json.");
+    }
+    return res;
   }, [seasonId]);
 
   const value = useMemo<SeasonContextValue>(() => {
@@ -155,18 +216,26 @@ export function SeasonProvider({ children }: { children: React.ReactNode }) {
       t: DICTIONARY[lang],
       toggleLang,
       hasCustomEdits: Boolean(customDataMap[seasonId]),
+      cloudConfigured,
+      cloudSynced,
+      cloudMessage,
       updateMatch,
       replaceSeasonData,
       resetSeasonData,
+      seedCloudFromJson,
       upcomingSeasonNotice,
       dismissNotice: () => setUpcomingSeasonNotice(null),
     };
   }, [
+    cloudConfigured,
+    cloudMessage,
+    cloudSynced,
     customDataMap,
     lang,
     resetSeasonData,
     replaceSeasonData,
     seasonId,
+    seedCloudFromJson,
     setSeasonId,
     toggleLang,
     upcomingSeasonNotice,

@@ -801,7 +801,9 @@
               "name": "Monir",
               "runs": 40,
               "notOut": true,
-              "notes": "9 fours, 4 ones"
+              "notes": "9 fours, 4 ones",
+              "fours": 9,
+              "ones": 4
             },
             {
               "name": "Karyum",
@@ -926,11 +928,190 @@
       "time": "15:30",
       "isoDateTime": "2026-12-23T15:30:00+06:00",
       "venue": "Rangpur-3",
-      "status": "upcoming",
+      "status": "completed",
       "team1Id": "thunderbolt",
       "team2Id": "royals",
-      "highlightTag": "Virtual Knockout for Playoff Spot",
-      "notes": "Crucial 2nd-leg clash determining the race for the Top 3 Playoff Zone."
+      "highlightTag": "Captain's Chase",
+      "notes": "Imran Khan smashed an unbeaten 48* (83% of team total) to keep Royals' playoff hopes alive. Nourish Royals ৭ উইকেটে জয়ী।",
+      "winnerId": "royals",
+      "resultSummary": "Nourish Royals won by 7 wickets",
+      "motm": {
+        "player": "Imran Khan",
+        "teamId": "royals",
+        "performance": "48* (10x4, 8x1) — Unbeaten Captain's Knock (83% of team total)"
+      },
+      "innings": [
+        {
+          "teamId": "thunderbolt",
+          "runs": 57,
+          "wickets": 8,
+          "overs": "12.0",
+          "balls": 72,
+          "allOut": false,
+          "extras": 10,
+          "batting": [
+            {
+              "name": "Sadekul",
+              "runs": 9,
+              "fours": 2,
+              "ones": 1,
+              "dismissal": "b Shibu"
+            },
+            {
+              "name": "Anupam Roy (C)",
+              "runs": 2,
+              "fours": 0,
+              "ones": 2,
+              "dismissal": "b Mitu"
+            },
+            {
+              "name": "Juwel",
+              "runs": 14,
+              "fours": 3,
+              "ones": 2,
+              "dismissal": "b Raton"
+            },
+            {
+              "name": "Midul",
+              "runs": 0,
+              "dismissal": "b Raton"
+            },
+            {
+              "name": "Islam",
+              "runs": 0,
+              "dismissal": "b Sujon"
+            },
+            {
+              "name": "Kamol",
+              "runs": 0,
+              "dismissal": "b Mitu"
+            },
+            {
+              "name": "Chattra",
+              "runs": 9,
+              "fours": 2,
+              "ones": 1,
+              "dismissal": "b Shibu"
+            },
+            {
+              "name": "Robiul",
+              "runs": 9,
+              "dismissal": "b Sujon"
+            },
+            {
+              "name": "Fahim",
+              "runs": 4,
+              "notOut": true,
+              "fours": 1,
+              "ones": 0,
+              "dismissal": "Not Out"
+            }
+          ],
+          "bowlingByOpponent": [
+            {
+              "name": "Raton",
+              "overs": "3.0",
+              "maidens": 1,
+              "runs": 4,
+              "wickets": 2,
+              "economy": 1.33
+            },
+            {
+              "name": "Shibu",
+              "overs": "3.0",
+              "maidens": 0,
+              "runs": 20,
+              "wickets": 2,
+              "economy": 6.67
+            },
+            {
+              "name": "Sujon",
+              "overs": "3.0",
+              "maidens": 0,
+              "runs": 12,
+              "wickets": 2,
+              "economy": 4.0
+            },
+            {
+              "name": "Mitu",
+              "overs": "3.0",
+              "maidens": 0,
+              "runs": 21,
+              "wickets": 2,
+              "economy": 7.0
+            }
+          ]
+        },
+        {
+          "teamId": "royals",
+          "runs": 58,
+          "wickets": 3,
+          "overs": "10.4",
+          "balls": 64,
+          "allOut": false,
+          "extras": 6,
+          "batting": [
+            {
+              "name": "Imran Khan (C)",
+              "runs": 48,
+              "notOut": true,
+              "fours": 10,
+              "ones": 8,
+              "dismissal": "Not Out"
+            },
+            {
+              "name": "Mitu",
+              "runs": 0,
+              "dismissal": "b Sadekul"
+            },
+            {
+              "name": "Shibu",
+              "runs": 0,
+              "dismissal": "b Midul"
+            },
+            {
+              "name": "Mamun",
+              "runs": 4,
+              "fours": 1,
+              "dismissal": "Run Out"
+            }
+          ],
+          "bowlingByOpponent": [
+            {
+              "name": "Sadekul",
+              "overs": "3.0",
+              "maidens": 0,
+              "runs": 15,
+              "wickets": 1,
+              "economy": 5.0
+            },
+            {
+              "name": "Anupam Roy",
+              "overs": "3.0",
+              "maidens": 0,
+              "runs": 23,
+              "wickets": 0,
+              "economy": 7.67
+            },
+            {
+              "name": "Midul",
+              "overs": "3.0",
+              "maidens": 0,
+              "runs": 15,
+              "wickets": 1,
+              "economy": 5.0
+            },
+            {
+              "name": "Juwel",
+              "overs": "1.4",
+              "maidens": 1,
+              "runs": 5,
+              "wickets": 0,
+              "economy": 3.0
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "match-10",

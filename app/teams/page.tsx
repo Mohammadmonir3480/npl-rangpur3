@@ -159,33 +159,41 @@ export default function TeamsPage() {
         })}
       </div>
 
-      {/* Head-to-Head Matrix */}
+      {/* Head-to-Head Matrix — Full Team Names */}
       <section className="glass-card overflow-hidden rounded-2xl" aria-label="Head-to-head records">
         <div className="border-b border-[#FAF7F0]/10 px-4 py-3 sm:px-5">
           <h3 className="font-display text-sm font-bold uppercase tracking-[0.1em] text-[#FAF7F0]">
             Head-to-Head Record (W–L)
           </h3>
           <p className="text-[11px] text-[#FAF7F0]/55">
-            Row team vs column opponent across completed league matches
+            Row team vs column opponent across completed league matches • Swipe horizontally on small screens
           </p>
         </div>
-        <div className="overflow-x-auto no-scrollbar">
-          <table className="w-full min-w-[320px] border-collapse text-center text-xs">
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[660px] border-collapse text-center text-xs">
             <thead>
-              <tr className="border-b border-[#FAF7F0]/10 bg-[#081426]/65 font-display uppercase tracking-wider text-[#FAF7F0]/65">
-                <th className="py-2.5 pl-4 text-left">Team</th>
+              <tr className="border-b border-[#FAF7F0]/10 bg-[#081426]/65 font-display text-[11px] uppercase tracking-wider text-[#FAF7F0]/70">
+                <th className="min-w-[180px] whitespace-nowrap py-3 pl-4 pr-3 text-left">
+                  Team
+                </th>
                 {data.teams.map((opp) => (
-                  <th key={`h2h-col-${opp.id}`} className="py-2.5">
-                    {opp.shortName}
+                  <th
+                    key={`h2h-col-${opp.id}`}
+                    className="min-w-[120px] whitespace-nowrap px-2 py-3"
+                  >
+                    {opp.name}
                   </th>
                 ))}
               </tr>
             </thead>
             <tbody className="divide-y divide-[#FAF7F0]/8">
               {data.teams.map((rowTeam) => (
-                <tr key={`h2h-row-${rowTeam.id}`}>
-                  <td className="py-3 pl-4 text-left font-bold text-[#FAF7F0]">
-                    {rowTeam.shortName}
+                <tr key={`h2h-row-${rowTeam.id}`} className="hover:bg-[#FAF7F0]/[0.03]">
+                  <td className="whitespace-nowrap py-3 pl-4 pr-3 text-left font-bold text-[#FAF7F0]">
+                    <div className="flex items-center gap-2">
+                      <TeamBadge team={rowTeam} size="xs" />
+                      <span>{rowTeam.name}</span>
+                    </div>
                   </td>
                   {data.teams.map((colTeam) => {
                     if (rowTeam.id === colTeam.id) {
@@ -209,7 +217,7 @@ export default function TeamsPage() {
                     return (
                       <td
                         key={`h2h-${rowTeam.id}-${colTeam.id}`}
-                        className="py-3 font-display text-sm font-bold tabular-nums"
+                        className="whitespace-nowrap px-2 py-3 font-display text-sm font-bold tabular-nums"
                       >
                         {meetings.length > 0 ? (
                           <span

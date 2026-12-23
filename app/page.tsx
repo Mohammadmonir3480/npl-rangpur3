@@ -363,23 +363,23 @@ export default function HomePage() {
                 </p>
               )}
 
-              {/* MOTM Monir 40* Highlight */}
+              {/* Man of the Match Highlight */}
               {latestResult.motm && (
-                <div className="flex items-center justify-between gap-3 rounded-xl border border-[#D4A017]/30 bg-[#081426]/75 px-3.5 py-3">
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#D4A017]/40 bg-[#081426]/80 px-3.5 py-3">
                   <div className="flex items-center gap-2.5">
                     <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#D4A017]/20 text-[#F2C14E]">
                       <Award className="h-5 w-5" />
                     </div>
                     <div>
                       <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#D4A017]">
-                        Player of the Match
+                        Man of the Match
                       </p>
-                      <p className="font-display text-base font-bold text-[#FAF7F0]">
+                      <p className="font-display text-lg font-extrabold leading-tight bg-gradient-to-r from-[#FFD700] via-[#FF7A00] to-[#00E5FF] bg-clip-text text-transparent drop-shadow-[0_1px_6px_rgba(255,180,0,0.28)]">
                         {latestResult.motm.player}
                       </p>
                     </div>
                   </div>
-                  <p className="text-right font-display text-sm font-semibold text-[#F2C14E]">
+                  <p className="text-right font-display text-xs font-semibold text-[#F2C14E] sm:text-sm">
                     {latestResult.motm.performance}
                   </p>
                 </div>

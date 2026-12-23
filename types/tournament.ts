@@ -60,6 +60,9 @@ export interface BattingEntry {
   name: string;
   runs: number;
   notOut?: boolean;
+  fours?: number;
+  ones?: number;
+  dismissal?: string;
   notes?: string;
 }
 
@@ -69,6 +72,7 @@ export interface BowlingEntry {
   maidens?: number;
   wickets: number;
   runs?: number;
+  economy?: number;
 }
 
 export interface Innings {

@@ -227,9 +227,17 @@ export default function MatchesPage() {
                         {match.resultSummary}
                       </p>
                       {match.motm && (
-                        <p className="mt-0.5 flex items-center gap-1 truncate text-[11px] text-[#FAF7F0]/65">
-                          <Award className="h-3 w-3 shrink-0 text-[#D4A017]" />
-                          MOTM: {match.motm.player} ({match.motm.performance})
+                        <p className="mt-0.5 flex flex-wrap items-center gap-1 text-[11px] text-[#FAF7F0]/70">
+                          <Award className="h-3.5 w-3.5 shrink-0 text-[#D4A017]" />
+                          <span className="font-semibold text-[#D4A017]">
+                            Man of the Match:
+                          </span>
+                          <span className="bg-gradient-to-r from-[#FFD700] via-[#FF7A00] to-[#00E5FF] bg-clip-text font-extrabold text-transparent drop-shadow-[0_1px_4px_rgba(255,180,0,0.22)]">
+                            {match.motm.player}
+                          </span>
+                          <span className="truncate text-[#FAF7F0]/60">
+                            ({match.motm.performance})
+                          </span>
                         </p>
                       )}
                     </div>

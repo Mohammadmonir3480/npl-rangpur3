@@ -181,28 +181,30 @@ export function ScorecardModal({ match, data, onClose }: ScorecardModalProps) {
             </div>
           )}
 
-          {/* MOTM highlight */}
+          {/* Man of the Match highlight */}
           {match.motm && (
-            <div className="flex items-center justify-between gap-3 rounded-xl border border-[#D4A017]/35 bg-[#D4A017]/10 px-4 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#D4A017]/40 bg-[#D4A017]/10 px-4 py-3">
               <div className="flex items-center gap-3">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#D4A017]/20 text-[#F2C14E]">
                   <Award className="h-5 w-5" />
                 </div>
                 <div>
                   <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#D4A017]">
-                    Player of the Match
+                    Man of the Match
                   </p>
-                  <p className="font-display text-lg font-bold leading-tight text-[#FAF7F0]">
-                    {match.motm.player}
+                  <p className="font-display text-lg font-extrabold leading-tight">
+                    <span className="bg-gradient-to-r from-[#FFD700] via-[#FF7A00] to-[#00E5FF] bg-clip-text text-transparent drop-shadow-[0_1px_6px_rgba(255,180,0,0.28)]">
+                      {match.motm.player}
+                    </span>
                     {motmTeam && (
-                      <span className="ml-2 text-xs font-medium text-[#FAF7F0]/65">
-                        ({motmTeam.shortName})
+                      <span className="ml-2 text-xs font-medium text-[#FAF7F0]/70">
+                        ({motmTeam.name})
                       </span>
                     )}
                   </p>
                 </div>
               </div>
-              <div className="text-right font-display text-sm font-semibold tabular-nums text-[#F2C14E]">
+              <div className="text-right font-display text-xs font-semibold tabular-nums text-[#F2C14E] sm:text-sm">
                 {match.motm.performance}
               </div>
             </div>
@@ -262,23 +264,33 @@ export function ScorecardModal({ match, data, onClose }: ScorecardModalProps) {
                         {activeInnings.batting.map((b, i) => (
                           <div
                             key={`${b.name}-${i}`}
-                            className="grid grid-cols-[1fr_auto] items-center px-4 py-2.5 text-sm"
+                            className="grid grid-cols-[1fr_auto] items-center gap-2 px-4 py-2.5 text-sm"
                           >
-                            <div>
-                              <span className="font-medium text-[#FAF7F0]">
-                                {b.name}
-                                {b.notOut && (
-                                  <span className="ml-0.5 text-[#D4A017]">*</span>
-                                )}
-                              </span>
-                              {b.notOut && (
-                                <span className="ml-2 rounded bg-[#D4A017]/15 px-1.5 py-0.5 text-[10px] font-semibold text-[#F2C14E]">
-                                  NOT OUT
+                            <div className="min-w-0">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <span className="font-medium text-[#FAF7F0]">
+                                  {b.name}
+                                  {b.notOut && (
+                                    <span className="ml-0.5 text-[#D4A017]">*</span>
+                                  )}
                                 </span>
-                              )}
-                              {b.notes && (
+                                {b.notOut && (
+                                  <span className="rounded bg-[#D4A017]/15 px-1.5 py-0.5 text-[10px] font-semibold text-[#F2C14E]">
+                                    NOT OUT
+                                  </span>
+                                )}
+                              </div>
+                              {(b.dismissal || b.fours !== undefined || b.ones !== undefined || b.notes) && (
                                 <span className="block text-[11px] text-[#FAF7F0]/55">
-                                  {b.notes}
+                                  {[
+                                    b.dismissal && b.dismissal !== "Not Out" ? b.dismissal : null,
+                                    b.fours !== undefined || b.ones !== undefined
+                                      ? `${b.fours ?? 0}×4, ${b.ones ?? 0}×1`
+                                      : null,
+                                    b.notes ?? null,
+                                  ]
+                                    .filter(Boolean)
+                                    .join(" • ")}
                                 </span>
                               )}
                             </div>
@@ -316,12 +328,18 @@ export function ScorecardModal({ match, data, onClose }: ScorecardModalProps) {
 
                   {/* Bowling Table */}
                   {(() => {
-                    const hasOvers = activeInnings.bowlingByOpponent.some(
-                      (b) => Boolean(b.overs)
+                    const hasOvers = activeInnings.bowlingByOpponent.some((b) =>
+                      Boolean(b.overs)
                     );
-                    const gridCols = hasOvers
-                      ? "grid-cols-[1fr_44px_40px_68px]"
-                      : "grid-cols-[1fr_48px_72px]";
+                    const hasEcon = activeInnings.bowlingByOpponent.some(
+                      (b) => b.economy !== undefined
+                    );
+                    const gridCols =
+                      hasOvers && hasEcon
+                        ? "grid-cols-[1fr_38px_32px_62px_48px]"
+                        : hasOvers
+                        ? "grid-cols-[1fr_44px_40px_68px]"
+                        : "grid-cols-[1fr_48px_72px]";
 
                     return (
                       <section className="overflow-hidden rounded-xl border border-[#FAF7F0]/10 bg-[#081426]/65">
@@ -330,41 +348,53 @@ export function ScorecardModal({ match, data, onClose }: ScorecardModalProps) {
                             {bowlingTeam?.name ?? "Opposition"} — Bowling
                           </h3>
                           <span className="text-[10px] font-semibold uppercase tracking-wider text-[#FAF7F0]/55">
-                            {hasOvers ? "O • M • W/R" : "M • W/R"}
+                            {hasOvers && hasEcon
+                              ? "O • M • W/R • ECON"
+                              : hasOvers
+                              ? "O • M • W/R"
+                              : "M • W/R"}
                           </span>
                         </div>
 
                         {activeInnings.bowlingByOpponent.length > 0 ? (
                           <div className="divide-y divide-[#FAF7F0]/6">
                             <div
-                              className={`grid ${gridCols} px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.1em] text-[#FAF7F0]/50`}
+                              className={`grid ${gridCols} gap-1 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.1em] text-[#FAF7F0]/50`}
                             >
                               <span>Bowler</span>
                               {hasOvers && <span className="text-right">O</span>}
                               <span className="text-right">M</span>
                               <span className="text-right">W/R</span>
+                              {hasEcon && <span className="text-right">Econ</span>}
                             </div>
                             {activeInnings.bowlingByOpponent.map((bowler, i) => (
                               <div
                                 key={`${bowler.name}-${i}`}
-                                className={`grid ${gridCols} items-center px-4 py-2.5 text-sm`}
+                                className={`grid ${gridCols} items-center gap-1 px-4 py-2.5 text-sm`}
                               >
-                                <span className="font-medium text-[#FAF7F0]">
+                                <span className="truncate font-medium text-[#FAF7F0]">
                                   {bowler.name}
                                 </span>
                                 {hasOvers && (
-                                  <span className="text-right font-display text-sm tabular-nums text-[#FAF7F0]/75">
+                                  <span className="text-right font-display text-xs tabular-nums text-[#FAF7F0]/75 sm:text-sm">
                                     {bowler.overs ?? "—"}
                                   </span>
                                 )}
-                                <span className="text-right font-display text-sm tabular-nums text-[#FAF7F0]/75">
+                                <span className="text-right font-display text-xs tabular-nums text-[#FAF7F0]/75 sm:text-sm">
                                   {bowler.maidens ?? 0}
                                 </span>
-                                <span className="text-right font-display text-base font-bold tabular-nums text-[#F2C14E]">
+                                <span className="text-right font-display text-sm font-bold tabular-nums text-[#F2C14E] sm:text-base">
                                   {bowler.runs !== undefined
                                     ? `${bowler.wickets}/${bowler.runs}`
                                     : `${bowler.wickets} wkt`}
                                 </span>
+                                {hasEcon && (
+                                  <span className="text-right font-display text-xs tabular-nums text-[#FAF7F0]/70">
+                                    {bowler.economy !== undefined
+                                      ? bowler.economy.toFixed(2)
+                                      : "—"}
+                                  </span>
+                                )}
                               </div>
                             ))}
                           </div>

@@ -685,7 +685,7 @@ export function LiveScorer() {
               <div className="glass-card space-y-3 rounded-2xl p-4">
                 <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.1em] text-[#D4A017]">
                   <Award className="h-4 w-4" />
-                  Player of the Match (Optional)
+                  Man of the Match (Optional)
                 </div>
                 <div className="grid gap-2 sm:grid-cols-2">
                   <select
@@ -693,7 +693,7 @@ export function LiveScorer() {
                     onChange={(e) => setMotmPlayer(e.target.value)}
                     className="rounded-lg border border-[#FAF7F0]/15 bg-[#081426] px-3 py-2 text-xs font-semibold text-[#FAF7F0]"
                   >
-                    <option value="">Select MOTM...</option>
+                    <option value="">Select Man of the Match...</option>
                     {allSquadPlayers.map((p, idx) => (
                       <option key={`${p.team}-${p.name}-${idx}`} value={p.name} className="bg-[#081426]">
                         {p.name} ({p.team})
