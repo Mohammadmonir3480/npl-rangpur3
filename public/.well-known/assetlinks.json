@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.nourish.nplrangpur3",
+      "sha256_cert_fingerprints": [
+        "2D:1B:84:B0:95:1B:0A:02:4A:E2:92:95:FB:1E:3D:AD:AD:0E:89:CF:52:EC:EE:D2:9E:1B:AB:FE:6F:D7:61:D0"
+      ]
+    }
+  }
+]
