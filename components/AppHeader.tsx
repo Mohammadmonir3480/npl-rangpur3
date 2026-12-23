@@ -21,13 +21,20 @@ export function AppHeader() {
   } = useSeason();
 
   const navLinks = [
-    { href: "/", label: t.nav.home },
-    { href: "/live", label: "Live" },
-    { href: "/matches", label: t.nav.matches },
-    { href: "/table", label: t.nav.table },
-    { href: "/stats", label: t.nav.stats },
-    { href: "/players", label: "Players" },
-    { href: "/teams", label: t.nav.teams },
+    { href: "/", label: t.nav.home, match: (p: string) => p === "/" },
+    { href: "/live", label: "Live", match: (p: string) => p.startsWith("/live") },
+    { href: "/players", label: "Players", match: (p: string) => p.startsWith("/players") },
+    {
+      href: "/tournament",
+      label: "Tournament",
+      match: (p: string) =>
+        p.startsWith("/tournament") ||
+        p.startsWith("/matches") ||
+        p.startsWith("/table") ||
+        p.startsWith("/stats") ||
+        p.startsWith("/teams") ||
+        p.startsWith("/archive"),
+    },
   ];
 
   const isAdminActive = pathname.startsWith("/admin");
@@ -71,22 +78,19 @@ export function AppHeader() {
           </div>
         </Link>
 
-        {/* Desktop navigation */}
+        {/* Desktop navigation — 5 Core Dashboards (4 links + Admin button right) */}
         <nav
-          className="hidden items-center gap-0.5 lg:flex"
+          className="hidden items-center gap-1 lg:flex"
           aria-label="Primary navigation"
         >
           {navLinks.map((item) => {
-            const isActive =
-              item.href === "/"
-                ? pathname === "/"
-                : pathname.startsWith(item.href);
+            const isActive = item.match(pathname);
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 id={`desktop-nav-${item.href === "/" ? "home" : item.href.slice(1)}`}
-                className={`relative rounded-lg px-3 py-2 text-xs font-semibold uppercase tracking-[0.07em] transition-colors ${
+                className={`relative rounded-lg px-3.5 py-2 text-xs font-semibold uppercase tracking-[0.07em] transition-colors ${
                   lang === "bn" ? "font-bn text-[13px] tracking-normal" : ""
                 } ${
                   isActive
@@ -149,7 +153,7 @@ export function AppHeader() {
             >
               {seasons.map((s) => (
                 <option key={s.id} value={s.id} className="bg-[#081426] text-[#FAF7F0]">
-                  {s.id === "season-4" ? "Season 4 (2026)" : "Season 5+ (Soon)"}
+                  {s.label.replace(" — Upcoming", " (Soon)")}
                 </option>
               ))}
             </select>
@@ -178,7 +182,7 @@ export function AppHeader() {
           >
             {seasons.map((s) => (
               <option key={s.id} value={s.id} className="bg-[#081426] text-[#FAF7F0]">
-                {s.id === "season-4" ? "Season 4 (2026)" : "Season 5+ (Soon)"}
+                {s.label.replace(" — Upcoming", " (Soon)")}
               </option>
             ))}
           </select>

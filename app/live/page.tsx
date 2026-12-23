@@ -6,6 +6,13 @@ import { Award, Radio, SlidersHorizontal, Users } from "lucide-react";
 import { useSeason } from "@/components/SeasonProvider";
 import { TeamBadge } from "@/components/TeamBadge";
 import { CountdownTimer } from "@/components/CountdownTimer";
+import {
+  DualPartnershipChart,
+  ManhattanChart,
+  WagonWheelChart,
+  WormChart,
+  buildOverSeries,
+} from "@/components/CricketCharts";
 import { getTeamById } from "@/lib/seasons";
 import { resolvePlayerName } from "@/lib/playerRegistry";
 import { replayInnings } from "@/lib/liveScoringEngine";
@@ -62,7 +69,7 @@ export default function LiveDashboardPage() {
               Live Cricket Dashboard
             </h2>
             <p className="text-xs text-[#FAF7F0]/65">
-              Real-time ball-by-ball scoreboard, CRR/RRR, partnerships &amp; commentary
+              Real-time ball-by-ball scoreboard, CRR/RRR, Manhattan, Worm, Wagon Wheel &amp; commentary
             </p>
           </div>
           <Link
@@ -140,6 +147,11 @@ export default function LiveDashboardPage() {
             )}
           </section>
         )}
+
+        <div className="grid gap-4 md:grid-cols-2">
+          <ManhattanChart inn1Series={[]} inn2Series={[]} maxOvers={maxOvers} />
+          <WagonWheelChart events={[]} title="Live Wagon Wheel Preview" />
+        </div>
       </div>
     );
   }
@@ -147,6 +159,11 @@ export default function LiveDashboardPage() {
   // ACTIVE LIVE BROADCAST VIEW
   const batTeam = getTeamById(data, currentState.teamId);
   const bowlTeam = getTeamById(data, currentState.bowlingTeamId);
+  const inn1Team = inn1State ? getTeamById(data, inn1State.teamId) : undefined;
+  const inn2Team = inn2State ? getTeamById(data, inn2State.teamId) : undefined;
+  const inn1Series = buildOverSeries(inn1State?.events, maxOvers);
+  const inn2Series = buildOverSeries(inn2State?.events, maxOvers);
+
   const striker = currentState.batters.find(
     (b) => b.playerId === currentState.currentStrikerId
   );
@@ -366,6 +383,35 @@ export default function LiveDashboardPage() {
           </div>
         </section>
       </div>
+
+      {/* Live Analytics Charts */}
+      <section className="space-y-4" aria-label="Live Cricket Analytics">
+        <div className="grid gap-4 lg:grid-cols-2">
+          <ManhattanChart
+            inn1Series={inn1Series}
+            inn2Series={inn2Series}
+            team1={inn1Team}
+            team2={inn2Team}
+            maxOvers={maxOvers}
+          />
+          <WormChart
+            inn1Series={inn1Series}
+            inn2Series={inn2Series}
+            team1={inn1Team}
+            team2={inn2Team}
+            maxOvers={maxOvers}
+          />
+        </div>
+        <div className="grid gap-4 lg:grid-cols-2">
+          <DualPartnershipChart
+            partnerships={currentState.partnerships}
+            events={currentState.events}
+            players={players}
+            teamName={batTeam?.name}
+          />
+          <WagonWheelChart events={currentState.events} />
+        </div>
+      </section>
     </div>
   );
 }

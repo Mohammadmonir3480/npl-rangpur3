@@ -28,7 +28,7 @@ import { selectFeaturedMatch } from "@/lib/tournamentEngine";
 import type { Match } from "@/types/tournament";
 
 export default function HomePage() {
-  const { data, standings, t } = useSeason();
+  const { data, standings, activeLiveMatch, t } = useSeason();
   const [selectedMatch, setSelectedMatch] = useState<Match | null>(null);
   const shareText = buildStandingsShareText(data, standings);
 
@@ -52,6 +52,29 @@ export default function HomePage() {
 
   return (
     <div className="space-y-6 sm:space-y-7">
+      {/* Live Match Alert Banner (shown whenever a live match is active) */}
+      {activeLiveMatch && (
+        <Link
+          href="/live"
+          id="home-live-match-banner"
+          className="flex items-center justify-between gap-3 rounded-2xl border border-[#C81D25] bg-[#C81D25]/25 px-4 py-3 text-xs font-bold text-[#FAF7F0] shadow-[0_0_24px_rgba(200,29,37,0.35)] transition-colors hover:bg-[#C81D25]/35"
+        >
+          <div className="flex items-center gap-2.5">
+            <span className="relative flex h-3 w-3 shrink-0">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#FF4D57] opacity-80" />
+              <span className="relative inline-flex h-3 w-3 rounded-full bg-[#C81D25]" />
+            </span>
+            <span className="font-display uppercase tracking-[0.12em]">
+              LIVE NOW • Match {padMatchNumber(activeLiveMatch.matchNumber)} In Progress
+            </span>
+          </div>
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#FAF7F0] px-2.5 py-1 font-display text-[10px] uppercase tracking-wider text-[#081426]">
+            Watch Live
+            <ChevronRight className="h-3.5 w-3.5" />
+          </span>
+        </Link>
+      )}
+
       {/* Subtle Bengali / Brand Welcome Strip */}
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#FAF7F0]/70">
         <div className="flex items-center gap-2">

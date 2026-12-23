@@ -1036,6 +1036,45 @@ export default function AdminPage() {
               Launch Console →
             </span>
           </Link>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Link
+              href="/admin/poster-generator"
+              id="admin-open-poster-generator"
+              className="glass-card flex items-center justify-between gap-3 rounded-2xl border-[#D4A017]/35 p-4 transition-colors hover:border-[#D4A017] hover:bg-[#D4A017]/10"
+            >
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#D4A017]">
+                  Broadcast Studio
+                </p>
+                <p className="font-display text-sm font-bold uppercase text-[#FAF7F0]">
+                  Match Poster Generator
+                </p>
+                <p className="text-[11px] text-[#FAF7F0]/60">
+                  Auto 1:1 &amp; 4:5 PNG posters from live data
+                </p>
+              </div>
+              <span className="shrink-0 font-display text-xs font-bold text-[#F2C14E]">Open →</span>
+            </Link>
+
+            <Link
+              href="/archive"
+              id="admin-open-season-archive"
+              className="glass-card flex items-center justify-between gap-3 rounded-2xl border-[#FAF7F0]/15 p-4 transition-colors hover:border-[#D4A017]/50 hover:bg-[#D4A017]/8"
+            >
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#A78BFA]">
+                  Season Lifecycle
+                </p>
+                <p className="font-display text-sm font-bold uppercase text-[#FAF7F0]">
+                  Multi-Season Archive
+                </p>
+                <p className="text-[11px] text-[#FAF7F0]/60">
+                  Lock Season 4 &amp; initialize Season 5 (2027)
+                </p>
+              </div>
+              <span className="shrink-0 font-display text-xs font-bold text-[#F2C14E]">Open →</span>
+            </Link>
+          </div>
           <LiveScorer />
         </div>
       )}

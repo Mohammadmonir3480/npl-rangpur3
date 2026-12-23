@@ -44,6 +44,10 @@ export interface SeasonMeta {
   pointsSystem: PointsSystem;
   nrrRule: string;
   mvpWeights?: MvpWeights;
+  championTeamId?: string;
+  runnerUpTeamId?: string;
+  archivedAt?: string;
+  archiveNotes?: string;
 }
 
 export interface Player {

@@ -47,16 +47,25 @@ export default function PlayersDirectoryPage() {
 
   return (
     <div className="space-y-5">
-      <div>
-        <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#D4A017]">
-          {data.season.label} • Central Player Database
-        </p>
-        <h2 className="font-display text-2xl font-bold uppercase tracking-wide text-[#FAF7F0] sm:text-3xl">
-          Players Directory ({enrichedPlayers.length})
-        </h2>
-        <p className="text-xs text-[#FAF7F0]/65">
-          Tap any player card to open full career Batting, Bowling, Fielding &amp; Form Log
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#D4A017]">
+            {data.season.label} • Central Player Database
+          </p>
+          <h2 className="font-display text-2xl font-bold uppercase tracking-wide text-[#FAF7F0] sm:text-3xl">
+            Players Directory ({enrichedPlayers.length})
+          </h2>
+          <p className="text-xs text-[#FAF7F0]/65">
+            Tap any player card to open full career Batting, Bowling, Fielding &amp; Form Log
+          </p>
+        </div>
+        <Link
+          href="/players/compare"
+          id="players-open-compare"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-[#D4A017] px-3.5 py-2.5 font-display text-xs font-bold uppercase tracking-wider text-[#081426] hover:bg-[#F2C14E]"
+        >
+          Compare 2 Players
+        </Link>
       </div>
 
       {/* Filters */}

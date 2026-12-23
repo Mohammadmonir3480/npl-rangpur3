@@ -40,6 +40,7 @@ import type {
 } from "@/types/tournament";
 
 const STORAGE_LANG_KEY = "npl_lang";
+const STORAGE_REGISTRY_KEY = "npl_season_registry_v1";
 const storageDataKey = (seasonId: string) => `npl_custom_data_${seasonId}`;
 
 interface SeasonContextValue {
@@ -67,6 +68,13 @@ interface SeasonContextValue {
   restoreSnapshot: (snapshotId: string) => boolean;
   resetSeasonData: () => void;
   seedCloudFromJson: () => Promise<{ ok: boolean; error?: string }>;
+  archiveCurrentSeasonAndInitNext: (opts: {
+    championTeamId?: string;
+    runnerUpTeamId?: string;
+    notes?: string;
+  }) => { ok: boolean; newSeasonId: string };
+  unarchiveSeason: (targetSeasonId: string) => void;
+  getSeasonSnapshot: (targetSeasonId: string) => TournamentData | null;
   upcomingSeasonNotice: string | null;
   dismissNotice: () => void;
 }
@@ -75,6 +83,8 @@ const SeasonContext = createContext<SeasonContextValue | null>(null);
 
 export function SeasonProvider({ children }: { children: React.ReactNode }) {
   const [seasonId, setSeasonIdState] = useState<string>(DEFAULT_SEASON_ID);
+  const [seasonRegistry, setSeasonRegistry] =
+    useState<SeasonRegistryEntry[]>(SEASON_REGISTRY);
   const [lang, setLang] = useState<Lang>("en");
   const [customDataMap, setCustomDataMap] = useState<
     Record<string, TournamentData>
@@ -88,7 +98,7 @@ export function SeasonProvider({ children }: { children: React.ReactNode }) {
 
   const cloudConfigured = isFirebaseConfigured();
 
-  // Hydrate saved language, custom edits (auto-migrated to v2 playerId schema), and rolling snapshots
+  // Hydrate saved language, custom season registry, custom edits, and rolling snapshots
   useEffect(() => {
     const timer = window.setTimeout(() => {
       try {
@@ -96,17 +106,31 @@ export function SeasonProvider({ children }: { children: React.ReactNode }) {
         if (savedLang === "en" || savedLang === "bn") {
           setLang(savedLang);
         }
-        const raw = window.localStorage.getItem(storageDataKey(DEFAULT_SEASON_ID));
-        if (raw) {
-          const parsed = JSON.parse(raw) as TournamentData;
-          if (parsed && Array.isArray(parsed.teams) && Array.isArray(parsed.matches)) {
-            const migrated = migrateTournamentToCentralPlayers(parsed);
-            setCustomDataMap((prev) => ({
-              ...prev,
-              [DEFAULT_SEASON_ID]: migrated,
-            }));
+
+        let activeRegistry = SEASON_REGISTRY;
+        const savedRegRaw = window.localStorage.getItem(STORAGE_REGISTRY_KEY);
+        if (savedRegRaw) {
+          const parsedReg = JSON.parse(savedRegRaw) as SeasonRegistryEntry[];
+          if (Array.isArray(parsedReg) && parsedReg.length > 0) {
+            activeRegistry = parsedReg;
+            setSeasonRegistry(parsedReg);
           }
         }
+
+        const loadedMap: Record<string, TournamentData> = {};
+        for (const entry of activeRegistry) {
+          const raw = window.localStorage.getItem(storageDataKey(entry.id));
+          if (raw) {
+            const parsed = JSON.parse(raw) as TournamentData;
+            if (parsed && Array.isArray(parsed.teams) && Array.isArray(parsed.matches)) {
+              loadedMap[entry.id] = migrateTournamentToCentralPlayers(parsed);
+            }
+          }
+        }
+        if (Object.keys(loadedMap).length > 0) {
+          setCustomDataMap((prev) => ({ ...prev, ...loadedMap }));
+        }
+
         const snaps = loadBackupSnapshots(DEFAULT_SEASON_ID);
         setBackupsMap((prev) => ({ ...prev, [DEFAULT_SEASON_ID]: snaps }));
       } catch {
@@ -149,18 +173,21 @@ export function SeasonProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
-  const setSeasonId = useCallback((nextId: string) => {
-    const entry = SEASON_REGISTRY.find((s) => s.id === nextId);
-    if (!entry) return;
-    if (!entry.available) {
-      setUpcomingSeasonNotice(
-        `${entry.label.replace(" — Upcoming", "")} archive slot is ready. Showing active Season 4 (2026) data.`
-      );
-      return;
-    }
-    setUpcomingSeasonNotice(null);
-    setSeasonIdState(nextId);
-  }, []);
+  const setSeasonId = useCallback(
+    (nextId: string) => {
+      const entry = seasonRegistry.find((s) => s.id === nextId);
+      if (!entry) return;
+      if (!entry.available && !customDataMap[nextId]) {
+        setUpcomingSeasonNotice(
+          `${entry.label.replace(" — Upcoming", "")} archive slot is ready. Archive Season 4 in /archive to initialize it.`
+        );
+        return;
+      }
+      setUpcomingSeasonNotice(null);
+      setSeasonIdState(nextId);
+    },
+    [seasonRegistry, customDataMap]
+  );
 
   const persistData = useCallback(
     (
@@ -427,6 +454,133 @@ export function SeasonProvider({ children }: { children: React.ReactNode }) {
     [customDataMap, persistData, seasonId]
   );
 
+  const archiveCurrentSeasonAndInitNext = useCallback(
+    (opts: { championTeamId?: string; runnerUpTeamId?: string; notes?: string }) => {
+      const current =
+        customDataMap[seasonId] ??
+        migrateTournamentToCentralPlayers(getTournamentData(seasonId));
+      const nextNum = current.season.number + 1;
+      const nextYear = current.season.year + 1;
+      const nextSeasonId = `season-${nextNum}`;
+
+      // Auto-snapshot before archiving
+      const nextSnaps = saveBackupSnapshot(
+        seasonId,
+        current,
+        `Before archiving ${current.season.label} and initializing Season ${nextNum}`,
+        "super_admin"
+      );
+      setBackupsMap((prev) => ({ ...prev, [seasonId]: nextSnaps }));
+
+      const archivedData: TournamentData = {
+        ...current,
+        season: {
+          ...current.season,
+          status: "completed",
+          championTeamId: opts.championTeamId ?? current.season.championTeamId,
+          runnerUpTeamId: opts.runnerUpTeamId ?? current.season.runnerUpTeamId,
+          archivedAt: new Date().toISOString(),
+          archiveNotes: opts.notes,
+        },
+      };
+
+      const existingNext = customDataMap[nextSeasonId];
+      const nextSeasonData: TournamentData = existingNext ?? {
+        schemaVersion: "2.0.0",
+        league: current.league,
+        season: {
+          ...current.season,
+          id: nextSeasonId,
+          number: nextNum,
+          year: nextYear,
+          label: `Season ${nextNum} (${nextYear})`,
+          status: "active",
+          championTeamId: undefined,
+          runnerUpTeamId: undefined,
+          archivedAt: undefined,
+          archiveNotes: undefined,
+        },
+        teams: current.teams,
+        players: current.players,
+        matches: [],
+        liveMatches: {},
+      };
+
+      const updatedReg: SeasonRegistryEntry[] = seasonRegistry.map((s) =>
+        s.id === seasonId
+          ? { ...s, status: "completed" as const, available: true }
+          : s.id === nextSeasonId
+          ? {
+              ...s,
+              label: `Season ${nextNum} (${nextYear})`,
+              status: "active" as const,
+              available: true,
+            }
+          : s
+      );
+      if (!updatedReg.some((s) => s.id === nextSeasonId)) {
+        updatedReg.push({
+          id: nextSeasonId,
+          label: `Season ${nextNum} (${nextYear})`,
+          year: nextYear,
+          status: "active",
+          available: true,
+        });
+      }
+
+      setSeasonRegistry(updatedReg);
+      setCustomDataMap((prev) => ({
+        ...prev,
+        [seasonId]: archivedData,
+        [nextSeasonId]: nextSeasonData,
+      }));
+      try {
+        window.localStorage.setItem(STORAGE_REGISTRY_KEY, JSON.stringify(updatedReg));
+        window.localStorage.setItem(storageDataKey(seasonId), JSON.stringify(archivedData));
+        window.localStorage.setItem(storageDataKey(nextSeasonId), JSON.stringify(nextSeasonData));
+      } catch {
+        // Ignore storage errors
+      }
+      setUpcomingSeasonNotice(null);
+      return { ok: true, newSeasonId: nextSeasonId };
+    },
+    [customDataMap, seasonId, seasonRegistry]
+  );
+
+  const unarchiveSeason = useCallback(
+    (targetSeasonId: string) => {
+      const current =
+        customDataMap[targetSeasonId] ??
+        migrateTournamentToCentralPlayers(getTournamentData(targetSeasonId));
+      const restored: TournamentData = {
+        ...current,
+        season: { ...current.season, status: "active", archivedAt: undefined },
+      };
+      const updatedReg = seasonRegistry.map((s) =>
+        s.id === targetSeasonId ? { ...s, status: "active" as const, available: true } : s
+      );
+      setSeasonRegistry(updatedReg);
+      setCustomDataMap((prev) => ({ ...prev, [targetSeasonId]: restored }));
+      try {
+        window.localStorage.setItem(STORAGE_REGISTRY_KEY, JSON.stringify(updatedReg));
+        window.localStorage.setItem(storageDataKey(targetSeasonId), JSON.stringify(restored));
+      } catch {
+        // Ignore storage errors
+      }
+    },
+    [customDataMap, seasonRegistry]
+  );
+
+  const getSeasonSnapshot = useCallback(
+    (targetSeasonId: string): TournamentData | null => {
+      if (customDataMap[targetSeasonId]) return customDataMap[targetSeasonId];
+      const entry = seasonRegistry.find((s) => s.id === targetSeasonId);
+      if (!entry || !entry.available) return null;
+      return migrateTournamentToCentralPlayers(getTournamentData(targetSeasonId));
+    },
+    [customDataMap, seasonRegistry]
+  );
+
   const value = useMemo<SeasonContextValue>(() => {
     const raw = customDataMap[seasonId] ?? getTournamentData(seasonId);
     const data = raw.players?.length
@@ -439,7 +593,7 @@ export function SeasonProvider({ children }: { children: React.ReactNode }) {
     return {
       seasonId,
       setSeasonId,
-      seasons: SEASON_REGISTRY,
+      seasons: seasonRegistry,
       data,
       standings,
       lang,
@@ -461,10 +615,14 @@ export function SeasonProvider({ children }: { children: React.ReactNode }) {
       restoreSnapshot,
       resetSeasonData,
       seedCloudFromJson,
+      archiveCurrentSeasonAndInitNext,
+      unarchiveSeason,
+      getSeasonSnapshot,
       upcomingSeasonNotice,
       dismissNotice: () => setUpcomingSeasonNotice(null),
     };
   }, [
+    archiveCurrentSeasonAndInitNext,
     backupsMap,
     clearLiveMatchState,
     cloudConfigured,
@@ -472,15 +630,18 @@ export function SeasonProvider({ children }: { children: React.ReactNode }) {
     cloudSynced,
     customDataMap,
     deleteCentralPlayer,
+    getSeasonSnapshot,
     lang,
     resetSeasonData,
     replaceSeasonData,
     restoreSnapshot,
     saveLiveMatchState,
     seasonId,
+    seasonRegistry,
     seedCloudFromJson,
     setSeasonId,
     toggleLang,
+    unarchiveSeason,
     upcomingSeasonNotice,
     updateMatch,
     updateMvpWeights,

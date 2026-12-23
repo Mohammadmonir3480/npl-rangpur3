@@ -7,6 +7,7 @@ import {
   AlertTriangle,
   ArrowLeft,
   Award,
+  BarChart3,
   CalendarDays,
   ChevronLeft,
   ChevronRight,
@@ -26,6 +27,13 @@ import { TeamBadge } from "./TeamBadge";
 import { PlayerLink } from "./PlayerLink";
 import { ShareMatchCard } from "./ShareMatchCard";
 import { CountdownTimer } from "./CountdownTimer";
+import {
+  DualPartnershipChart,
+  ManhattanChart,
+  WagonWheelChart,
+  WormChart,
+  buildOverSeries,
+} from "./CricketCharts";
 import { getTeamById } from "@/lib/seasons";
 import {
   findPlayerIdInTeam,
@@ -43,7 +51,7 @@ import type {
 } from "@/types/cricket";
 import type { Innings, Match, Team, TournamentData } from "@/types/tournament";
 
-type CenterTab = "scorecard" | "overs" | "partnerships" | "timeline" | "highlights";
+type CenterTab = "scorecard" | "overs" | "analytics" | "partnerships" | "timeline" | "highlights";
 type TimelineFilter = "all" | "boundaries" | "wickets" | "key";
 
 const BN_DIGITS = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
@@ -505,6 +513,7 @@ export function MatchCenterView({ matchNumber }: { matchNumber: number }) {
   const tabs: { id: CenterTab; label: string; icon: typeof ListChecks }[] = [
     { id: "scorecard", label: "Scorecard", icon: ListChecks },
     { id: "overs", label: "Overs & FOW", icon: Activity },
+    { id: "analytics", label: "Analytics", icon: BarChart3 },
     { id: "partnerships", label: "Partnerships", icon: Users },
     { id: "timeline", label: "Timeline", icon: Flame },
     { id: "highlights", label: "Highlights", icon: Sparkles },
@@ -1228,22 +1237,65 @@ export function MatchCenterView({ matchNumber }: { matchNumber: number }) {
         </div>
       )}
 
+      {/* TAB: INTERACTIVE ANALYTICS (MANHATTAN, WORM, WAGON WHEEL) */}
+      {activeTab === "analytics" && (() => {
+        const inn1Series = buildOverSeries(eventsByInnings[0], data.season.oversPerInnings);
+        const inn2Series = buildOverSeries(eventsByInnings[1], data.season.oversPerInnings);
+        const combinedEvents = [
+          ...(eventsByInnings[0] ?? []),
+          ...(eventsByInnings[1] ?? []),
+        ];
+        const inn1Team = inningsList[0] ? getTeamById(data, inningsList[0].teamId) : team1;
+        const inn2Team = inningsList[1] ? getTeamById(data, inningsList[1].teamId) : team2;
+        return (
+          <div className="space-y-4">
+            <div className="grid gap-4 lg:grid-cols-2">
+              <ManhattanChart
+                inn1Series={inn1Series}
+                inn2Series={inn2Series}
+                team1={inn1Team}
+                team2={inn2Team}
+                maxOvers={data.season.oversPerInnings}
+              />
+              <WormChart
+                inn1Series={inn1Series}
+                inn2Series={inn2Series}
+                team1={inn1Team}
+                team2={inn2Team}
+                maxOvers={data.season.oversPerInnings}
+              />
+            </div>
+            <WagonWheelChart
+              events={combinedEvents}
+              title={`Wagon Wheel — Match ${padMatchNumber(match.matchNumber)}`}
+            />
+          </div>
+        );
+      })()}
+
       {/* TAB: PARTNERSHIPS (SECTION 6) */}
       {activeTab === "partnerships" && (
-        <section className="glass-card overflow-hidden rounded-2xl">
-          <div className="flex items-center justify-between border-b border-[#FAF7F0]/10 bg-[#081426]/65 px-4 py-3">
-            <h3 className="font-display text-xs font-bold uppercase tracking-[0.1em] text-[#D4A017] sm:text-sm">
-              Partnership Statistics — {activeBattingTeam?.name ?? "Innings"}
-            </h3>
-            <span className="text-[11px] font-semibold text-[#FAF7F0]/60">
-              {activePartnerships.length > 0
-                ? `${activePartnerships.length} Partnerships`
-                : "Historical Match"}
-            </span>
-          </div>
+        <div className="space-y-4">
+          <DualPartnershipChart
+            partnerships={activePartnerships}
+            events={activeEvents}
+            players={players}
+            teamName={activeBattingTeam?.name}
+          />
+          <section className="glass-card overflow-hidden rounded-2xl">
+            <div className="flex items-center justify-between border-b border-[#FAF7F0]/10 bg-[#081426]/65 px-4 py-3">
+              <h3 className="font-display text-xs font-bold uppercase tracking-[0.1em] text-[#D4A017] sm:text-sm">
+                Partnership Statistics — {activeBattingTeam?.name ?? "Innings"}
+              </h3>
+              <span className="text-[11px] font-semibold text-[#FAF7F0]/60">
+                {activePartnerships.length > 0
+                  ? `${activePartnerships.length} Partnerships`
+                  : "Historical Match"}
+              </span>
+            </div>
 
-          {activePartnerships.length > 0 ? (
-            <div className="divide-y divide-[#FAF7F0]/8 p-4">
+            {activePartnerships.length > 0 ? (
+              <div className="divide-y divide-[#FAF7F0]/8 p-4">
               {activePartnerships.map((p, idx) => {
                 const pct = Math.max(8, Math.round((p.runs / maxPartnershipRuns) * 100));
                 return (
@@ -1294,6 +1346,7 @@ export function MatchCenterView({ matchNumber }: { matchNumber: number }) {
             </div>
           )}
         </section>
+        </div>
       )}
 
       {/* TAB: TIMELINE / BALL-BY-BALL COMMENTARY (SECTION 7) */}

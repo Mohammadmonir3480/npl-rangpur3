@@ -1,4 +1,4 @@
-const CACHE_NAME = "npl-rangpur3-v5";
+const CACHE_NAME = "npl-rangpur3-v6";
 const PRECACHE_URLS = [
   "/",
   "/live",
@@ -6,9 +6,15 @@ const PRECACHE_URLS = [
   "/table",
   "/stats",
   "/players",
+  "/players/compare",
+  "/tournament",
+  "/tournament/compare",
+  "/tournament/awards",
   "/teams",
+  "/archive",
   "/admin",
   "/admin/live-scorer",
+  "/admin/poster-generator",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
   "/images/npl-trophy.png",
