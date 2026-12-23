@@ -1,26 +1,133 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-navy: #102542;
+  --color-navy-deep: #081426;
+  --color-navy-mid: #153156;
+  --color-gold: #d4a017;
+  --color-gold-bright: #f2c14e;
+  --color-crimson: #c81d25;
+  --color-turf: #1e6b3a;
+  --color-cream: #faf7f0;
+
+  --font-sans: var(--font-montserrat), "Montserrat", ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-oswald), "Oswald", ui-sans-serif, system-ui, sans-serif;
+  --font-bn: var(--font-hind-siliguri), "Hind Siliguri", ui-sans-serif, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+:root {
+  color-scheme: dark;
+  --npl-navy: #102542;
+  --npl-navy-deep: #081426;
+  --npl-gold: #d4a017;
+  --npl-crimson: #c81d25;
+  --npl-turf: #1e6b3a;
+  --npl-cream: #faf7f0;
+}
+
+html,
+body {
+  background-color: #0b1b32;
+  color: #faf7f0;
+  min-height: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-image:
+    radial-gradient(ellipse 80% 45% at 50% -10%, rgba(212, 160, 23, 0.16), transparent 60%),
+    radial-gradient(ellipse 65% 40% at 15% 25%, rgba(30, 107, 58, 0.16), transparent 60%),
+    radial-gradient(ellipse 65% 45% at 85% 85%, rgba(200, 29, 37, 0.12), transparent 60%),
+    linear-gradient(180deg, #102542 0%, #0b1b32 45%, #081426 100%);
+  background-attachment: fixed;
+}
+
+/* Broadcast dark-glass surface */
+.glass-card {
+  background: linear-gradient(160deg, rgba(8, 20, 38, 0.92) 0%, rgba(12, 29, 53, 0.84) 100%);
+  border: 1px solid rgba(250, 247, 240, 0.1);
+  box-shadow:
+    0 12px 32px -12px rgba(2, 8, 18, 0.65),
+    inset 0 1px 0 rgba(250, 247, 240, 0.06);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.glass-card-elevated {
+  background: linear-gradient(165deg, rgba(10, 25, 47, 0.95) 0%, rgba(8, 20, 38, 0.92) 100%);
+  border: 1px solid rgba(212, 160, 23, 0.28);
+  box-shadow:
+    0 18px 40px -16px rgba(2, 8, 18, 0.8),
+    inset 0 1px 0 rgba(212, 160, 23, 0.2);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.glass-header {
+  background: rgba(8, 20, 38, 0.96);
+  border-bottom: 1px solid rgba(250, 247, 240, 0.1);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.glass-nav {
+  background: rgba(8, 20, 38, 0.96);
+  border-top: 1px solid rgba(250, 247, 240, 0.11);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.font-display {
+  font-family: var(--font-oswald), "Oswald", ui-sans-serif, system-ui, sans-serif;
+}
+
+.font-bn {
+  font-family: var(--font-hind-siliguri), "Hind Siliguri", ui-sans-serif, sans-serif;
+}
+
+/* Subtle horizontal scrollbar hiding for compact mobile tables */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes modalSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-modal-in {
+  animation: modalSlideUp 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes fadeInBackdrop {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-backdrop-in {
+  animation: fadeInBackdrop 180ms ease-out forwards;
+}
+
+/* Thin gold hairline accent on top of broadcast hero cards */
+.broadcast-gold-rule {
+  background: linear-gradient(90deg, transparent 0%, #d4a017 20%, #f2c14e 50%, #d4a017 80%, transparent 100%);
 }

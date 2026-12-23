@@ -1,69 +1,399 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { useState } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import {
+  Award,
+  BarChart3,
+  CalendarDays,
+  ChevronRight,
+  Clock,
+  Flame,
+  MapPin,
+  ShieldCheck,
+  SlidersHorizontal,
+} from "lucide-react";
+import { useSeason } from "@/components/SeasonProvider";
+import { getTeamById } from "@/lib/seasons";
+import { formatMatchDate, formatMatchTime, padMatchNumber } from "@/lib/format";
+import { TeamBadge } from "@/components/TeamBadge";
+import { CountdownTimer } from "@/components/CountdownTimer";
+import { StandingsTable } from "@/components/StandingsTable";
+import { ScorecardModal } from "@/components/ScorecardModal";
+import { ShareButton } from "@/components/ShareButton";
+import { buildStandingsShareText } from "@/lib/share";
+import type { Match } from "@/types/tournament";
+
+export default function HomePage() {
+  const { data, standings, t } = useSeason();
+  const [selectedMatch, setSelectedMatch] = useState<Match | null>(null);
+  const shareText = buildStandingsShareText(data, standings);
+
+  const completedMatches = data.matches
+    .filter((m) => m.status === "completed")
+    .sort((a, b) => b.matchNumber - a.matchNumber);
+
+  const upcomingMatches = data.matches
+    .filter((m) => m.status === "upcoming")
+    .sort((a, b) => a.matchNumber - b.matchNumber);
+
+  const nextMatch = upcomingMatches[0];
+  const latestResult = completedMatches[0];
+
+  const nextTeam1 = nextMatch ? getTeamById(data, nextMatch.team1Id) : undefined;
+  const nextTeam2 = nextMatch ? getTeamById(data, nextMatch.team2Id) : undefined;
+
+  const latestTeam1 = latestResult ? getTeamById(data, latestResult.team1Id) : undefined;
+  const latestTeam2 = latestResult ? getTeamById(data, latestResult.team2Id) : undefined;
+  const latestInn1 = latestResult?.innings?.find((i) => i.teamId === latestTeam1?.id);
+  const latestInn2 = latestResult?.innings?.find((i) => i.teamId === latestTeam2?.id);
+
+  const qualifiedCount = standings.filter((s) => s.qualified).length;
+  const topTeam = standings.find((s) => s.qualified);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <div className="space-y-6 sm:space-y-7">
+      {/* Subtle Bengali / Brand Welcome Strip */}
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#FAF7F0]/70">
+        <div className="flex items-center gap-2">
+          <span className="font-bn text-sm font-semibold text-[#F2C14E]">
+            {data.league.nameBn}
+          </span>
+          <span className="text-[#FAF7F0]/30">•</span>
+          <span>{data.season.label}</span>
+        </div>
+        <span className="hidden text-[11px] font-medium uppercase tracking-[0.12em] text-[#FAF7F0]/55 sm:inline">
+          {data.league.heroTagline}
+        </span>
+      </div>
+
+      {/* NEXT MATCH HERO CARD */}
+      {nextMatch && (
+        <section
+          className="glass-card-elevated relative overflow-hidden rounded-3xl"
+          aria-label="Next Match"
+        >
+          {/* Night Stadium Backdrop */}
+          <div className="pointer-events-none absolute inset-0">
+            <Image
+              src="/images/stadium-hero.jpg"
+              alt=""
+              fill
+              sizes="(max-width: 1024px) 100vw, 1024px"
+              className="object-cover object-center opacity-35"
+              priority
+            />
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  "linear-gradient(165deg, rgba(8,20,38,0.88) 0%, rgba(16,37,66,0.72) 48%, rgba(8,20,38,0.95) 100%)",
+              }}
+            />
+          </div>
+
+          <div className="relative h-[2px] w-full broadcast-gold-rule" />
+
+          <div className="relative space-y-5 p-5 sm:p-7">
+            {/* Top Meta Row */}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#D4A017]/50 bg-[#081426]/80 px-3 py-1">
+                <span className="h-2 w-2 rounded-full bg-[#C81D25]" />
+                <span className="font-display text-xs font-bold uppercase tracking-[0.12em] text-[#F2C14E]">
+                  Up Next • Match {padMatchNumber(nextMatch.matchNumber)}
+                </span>
+                <span className="text-[#FAF7F0]/35">|</span>
+                <span className="text-[11px] font-medium text-[#FAF7F0]/80">
+                  {nextMatch.leg}
+                </span>
+              </div>
+
+              {nextMatch.highlightTag && (
+                <div className="inline-flex items-center gap-1.5 rounded-full border border-[#C81D25]/60 bg-[#C81D25]/25 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.06em] text-[#FAF7F0]">
+                  <Flame className="h-3.5 w-3.5 text-[#F2C14E]" />
+                  {nextMatch.highlightTag}
+                </div>
+              )}
+            </div>
+
+            {/* Teams Face-Off */}
+            <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 py-2 sm:gap-6">
+              <div className="flex flex-col items-center gap-2.5 text-center sm:flex-row sm:justify-end sm:text-right">
+                <div className="order-2 sm:order-1">
+                  <p className="font-display text-lg font-bold uppercase leading-tight tracking-wide text-[#FAF7F0] sm:text-2xl">
+                    {nextTeam1?.name.replace("Nourish ", "") ?? nextMatch.team1Label}
+                  </p>
+                  <p className="text-[11px] text-[#FAF7F0]/65">
+                    C: {nextTeam1?.captain}
+                  </p>
+                </div>
+                <TeamBadge team={nextTeam1} size="lg" className="order-1 sm:order-2" />
+              </div>
+
+              <div className="flex flex-col items-center">
+                <span className="font-display text-sm font-bold tracking-[0.2em] text-[#D4A017] sm:text-base">
+                  VS
+                </span>
+                <span className="mt-1 rounded bg-[#081426]/80 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#FAF7F0]/65">
+                  {data.season.oversPerInnings} OV
+                </span>
+              </div>
+
+              <div className="flex flex-col items-center gap-2.5 text-center sm:flex-row sm:justify-start sm:text-left">
+                <TeamBadge team={nextTeam2} size="lg" />
+                <div>
+                  <p className="font-display text-lg font-bold uppercase leading-tight tracking-wide text-[#FAF7F0] sm:text-2xl">
+                    {nextTeam2?.name.replace("Nourish ", "") ?? nextMatch.team2Label}
+                  </p>
+                  <p className="text-[11px] text-[#FAF7F0]/65">
+                    C: {nextTeam2?.captain}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Live Countdown */}
+            {nextMatch.isoDateTime && (
+              <div className="mx-auto max-w-md">
+                <CountdownTimer targetIso={nextMatch.isoDateTime} />
+              </div>
+            )}
+
+            {/* Date / Time / Venue Footer */}
+            <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 border-t border-[#FAF7F0]/12 pt-4 text-xs text-[#FAF7F0]/80">
+              <span className="inline-flex items-center gap-1.5">
+                <CalendarDays className="h-3.5 w-3.5 text-[#D4A017]" />
+                {formatMatchDate(nextMatch.date)}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Clock className="h-3.5 w-3.5 text-[#D4A017]" />
+                {formatMatchTime(nextMatch.time)} (BST)
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <MapPin className="h-3.5 w-3.5 text-[#D4A017]" />
+                {nextMatch.venue}
+              </span>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Tournament Pulse Strip */}
+      <section className="grid grid-cols-2 gap-3 sm:grid-cols-4" aria-label="Season snapshot">
+        <div className="glass-card rounded-2xl px-4 py-3">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#FAF7F0]/55">
+            Progress
+          </p>
+          <p className="mt-0.5 font-display text-xl font-bold tabular-nums text-[#FAF7F0]">
+            {completedMatches.length}
+            <span className="text-sm font-medium text-[#FAF7F0]/50">
+              /{data.season.totalMatches}
+            </span>
+          </p>
+          <p className="text-[11px] text-[#FAF7F0]/60">Matches Completed</p>
+        </div>
+
+        <div className="glass-card rounded-2xl px-4 py-3">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#FAF7F0]/55">
+            Format
+          </p>
+          <p className="mt-0.5 font-display text-xl font-bold tabular-nums text-[#FAF7F0]">
+            {data.season.oversPerInnings} OV
+          </p>
+          <p className="text-[11px] text-[#FAF7F0]/60">Per Innings (72 balls)</p>
+        </div>
+
+        <div className="glass-card rounded-2xl px-4 py-3">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#FAF7F0]/55">
+            Playoff Rule
+          </p>
+          <p className="mt-0.5 font-display text-xl font-bold tabular-nums text-[#F2C14E]">
+            Top {data.season.topQualifiers}
+          </p>
+          <p className="text-[11px] text-[#FAF7F0]/60">Advance to Playoffs</p>
+        </div>
+
+        <div className="glass-card rounded-2xl px-4 py-3">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#FAF7F0]/55">
+            Qualified ({qualifiedCount})
+          </p>
+          <p className="mt-0.5 flex items-center gap-1.5 font-display text-xl font-bold text-[#4ADE80]">
+            <ShieldCheck className="h-4.5 w-4.5 shrink-0 text-[#D4A017]" />
+            <span className="truncate">
+              {topTeam ? topTeam.team.shortName : "TBD"}
+            </span>
+          </p>
+          <p className="truncate text-[11px] text-[#FAF7F0]/60">
+            {topTeam ? topTeam.team.name.replace("Nourish ", "") : "Race wide open"}
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+      </section>
+
+      {/* Quick Actions Strip */}
+      <section className="grid grid-cols-3 gap-2.5" aria-label="Quick actions">
+        <Link
+          href="/admin"
+          id="home-quick-scorer"
+          className="glass-card flex items-center justify-center gap-2 rounded-xl border-[#D4A017]/35 px-3 py-2.5 font-display text-xs font-bold uppercase tracking-[0.07em] text-[#F2C14E] transition-colors hover:bg-[#D4A017]/15"
+        >
+          <SlidersHorizontal className="h-4 w-4 shrink-0" />
+          <span className="truncate">{t.home.liveScorer}</span>
+        </Link>
+        <Link
+          href="/stats"
+          id="home-quick-stats"
+          className="glass-card flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 font-display text-xs font-bold uppercase tracking-[0.07em] text-[#FAF7F0]/90 transition-colors hover:border-[#D4A017]/40 hover:text-[#F2C14E]"
+        >
+          <BarChart3 className="h-4 w-4 shrink-0 text-[#D4A017]" />
+          <span className="truncate">{t.nav.stats}</span>
+        </Link>
+        <ShareButton
+          title={`NPL ${data.season.label} Points Table`}
+          text={shareText}
+          label={t.home.shareStandings}
+          copiedLabel={t.common.copied}
+          className="h-full rounded-xl py-2.5"
+        />
+      </section>
+
+      {/* Main 2-column grid on desktop: Latest Result + Mini Points Table */}
+      <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
+        {/* LATEST RESULT CARD */}
+        {latestResult && (
+          <section className="glass-card flex flex-col overflow-hidden rounded-2xl">
+            <div className="flex items-center justify-between border-b border-[#FAF7F0]/10 px-4 py-3 sm:px-5">
+              <div className="flex items-center gap-2">
+                <span className="h-4 w-1 rounded-full bg-[#1E6B3A]" />
+                <h2 className="font-display text-sm font-bold uppercase tracking-[0.09em] text-[#FAF7F0] sm:text-base">
+                  Latest Result • Match {padMatchNumber(latestResult.matchNumber)}
+                </h2>
+              </div>
+              <Link
+                href="/matches"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#D4A017] transition-colors hover:text-[#F2C14E]"
+              >
+                All Matches
+                <ChevronRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+
+            <div className="space-y-4 p-4 sm:p-5">
+              <div className="flex items-center justify-between text-xs text-[#FAF7F0]/60">
+                <span>
+                  {formatMatchDate(latestResult.date)} • {latestResult.leg}
+                </span>
+                <span className="rounded bg-[#1E6B3A]/30 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#4ADE80]">
+                  Final
+                </span>
+              </div>
+
+              {/* Team Score Lines */}
+              <div className="space-y-2.5">
+                {[
+                  { team: latestTeam1, inn: latestInn1 },
+                  { team: latestTeam2, inn: latestInn2 },
+                ].map(({ team, inn }, idx) => {
+                  const isWinner = team && latestResult.winnerId === team.id;
+                  return (
+                    <div
+                      key={team?.id ?? `latest-team-${idx}`}
+                      className={`flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 ${
+                        isWinner
+                          ? "border-[#D4A017]/40 bg-[#D4A017]/8"
+                          : "border-[#FAF7F0]/8 bg-[#081426]/55"
+                      }`}
+                    >
+                      <div className="flex min-w-0 items-center gap-3">
+                        <TeamBadge team={team} size="sm" />
+                        <div className="min-w-0">
+                          <p
+                            className={`truncate text-sm font-bold ${
+                              isWinner ? "text-[#FAF7F0]" : "text-[#FAF7F0]/75"
+                            }`}
+                          >
+                            {team?.name}
+                          </p>
+                          <p className="text-[11px] text-[#FAF7F0]/55">
+                            {isWinner ? "Winner" : team?.shortName}
+                          </p>
+                        </div>
+                      </div>
+
+                      {inn && (
+                        <div className="shrink-0 text-right">
+                          <p
+                            className={`font-display text-xl font-bold leading-none tabular-nums ${
+                              isWinner ? "text-[#F2C14E]" : "text-[#FAF7F0]/80"
+                            }`}
+                          >
+                            {inn.runs}/{inn.wickets}
+                          </p>
+                          <p className="mt-0.5 text-[11px] tabular-nums text-[#FAF7F0]/55">
+                            {inn.overs} ov
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              {latestResult.resultSummary && (
+                <p className="font-display text-sm font-semibold uppercase tracking-[0.06em] text-[#4ADE80]">
+                  {latestResult.resultSummary}
+                </p>
+              )}
+
+              {/* MOTM Monir 40* Highlight */}
+              {latestResult.motm && (
+                <div className="flex items-center justify-between gap-3 rounded-xl border border-[#D4A017]/30 bg-[#081426]/75 px-3.5 py-3">
+                  <div className="flex items-center gap-2.5">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#D4A017]/20 text-[#F2C14E]">
+                      <Award className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#D4A017]">
+                        Player of the Match
+                      </p>
+                      <p className="font-display text-base font-bold text-[#FAF7F0]">
+                        {latestResult.motm.player}
+                      </p>
+                    </div>
+                  </div>
+                  <p className="text-right font-display text-sm font-semibold text-[#F2C14E]">
+                    {latestResult.motm.performance}
+                  </p>
+                </div>
+              )}
+
+              <button
+                type="button"
+                id="home-open-latest-scorecard"
+                onClick={() => setSelectedMatch(latestResult)}
+                className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#D4A017]/45 bg-[#D4A017]/15 px-4 py-2.5 font-display text-xs font-bold uppercase tracking-[0.1em] text-[#F2C14E] transition-colors hover:bg-[#D4A017] hover:text-[#081426]"
+              >
+                View Full Scorecard
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
+          </section>
+        )}
+
+        {/* MINI POINTS TABLE */}
+        <StandingsTable
+          rows={standings}
+          variant="mini"
+          topQualifiers={data.season.topQualifiers}
+        />
+      </div>
+
+      {/* Scorecard Modal */}
+      <ScorecardModal
+        match={selectedMatch}
+        data={data}
+        onClose={() => setSelectedMatch(null)}
+      />
     </div>
   );
 }
