@@ -18,6 +18,7 @@ import { useSeason } from "@/components/SeasonProvider";
 import { getTeamById } from "@/lib/seasons";
 import { formatMatchDate, formatMatchTime, padMatchNumber } from "@/lib/format";
 import { TeamBadge } from "@/components/TeamBadge";
+import { PlayerLink } from "@/components/PlayerLink";
 import { CountdownTimer } from "@/components/CountdownTimer";
 import { StandingsTable } from "@/components/StandingsTable";
 import { ScorecardModal } from "@/components/ScorecardModal";
@@ -382,8 +383,13 @@ export default function HomePage() {
                       <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#D4A017]">
                         Man of the Match
                       </p>
-                      <p className="font-display text-lg font-extrabold leading-tight bg-gradient-to-r from-[#FFD700] via-[#FF7A00] to-[#00E5FF] bg-clip-text text-transparent drop-shadow-[0_1px_6px_rgba(255,180,0,0.28)]">
-                        {latestResult.motm.player}
+                      <p className="font-display text-lg font-extrabold leading-tight">
+                        <PlayerLink
+                          playerId={latestResult.motm.playerId}
+                          teamId={latestResult.motm.teamId}
+                          fallbackName={latestResult.motm.player}
+                          gradient
+                        />
                       </p>
                     </div>
                   </div>
@@ -393,15 +399,24 @@ export default function HomePage() {
                 </div>
               )}
 
-              <button
-                type="button"
-                id="home-open-latest-scorecard"
-                onClick={() => setSelectedMatch(latestResult)}
-                className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#D4A017]/45 bg-[#D4A017]/15 px-4 py-2.5 font-display text-xs font-bold uppercase tracking-[0.1em] text-[#F2C14E] transition-colors hover:bg-[#D4A017] hover:text-[#081426]"
-              >
-                View Full Scorecard
-                <ChevronRight className="h-4 w-4" />
-              </button>
+              <div className="grid grid-cols-2 gap-2.5">
+                <Link
+                  href={`/matches/${latestResult.matchNumber}`}
+                  id="home-open-latest-center"
+                  className="flex items-center justify-center gap-1.5 rounded-xl bg-[#D4A017] px-3 py-2.5 font-display text-xs font-bold uppercase tracking-[0.08em] text-[#081426] transition-colors hover:bg-[#F2C14E]"
+                >
+                  Match Center
+                  <ChevronRight className="h-4 w-4" />
+                </Link>
+                <button
+                  type="button"
+                  id="home-open-latest-scorecard"
+                  onClick={() => setSelectedMatch(latestResult)}
+                  className="flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#D4A017]/45 bg-[#D4A017]/15 px-3 py-2.5 font-display text-xs font-bold uppercase tracking-[0.08em] text-[#F2C14E] transition-colors hover:bg-[#D4A017] hover:text-[#081426]"
+                >
+                  Quick Scorecard
+                </button>
+              </div>
             </div>
           </section>
         )}

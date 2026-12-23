@@ -26,6 +26,7 @@ export function AppHeader() {
     { href: "/matches", label: t.nav.matches },
     { href: "/table", label: t.nav.table },
     { href: "/stats", label: t.nav.stats },
+    { href: "/players", label: "Players" },
     { href: "/teams", label: t.nav.teams },
   ];
 

@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Award, CalendarDays, Info, MapPin, X } from "lucide-react";
+import Link from "next/link";
+import { Award, CalendarDays, ExternalLink, Info, MapPin, X } from "lucide-react";
 import { Match, Team, TournamentData } from "@/types/tournament";
 import { getTeamById } from "@/lib/seasons";
-import { resolvePlayerName } from "@/lib/playerRegistry";
 import { formatMatchDate, formatMatchTime, padMatchNumber } from "@/lib/format";
 import { TeamBadge } from "./TeamBadge";
+import { PlayerLink } from "./PlayerLink";
 
 interface ScorecardModalProps {
   match: Match | null;
@@ -194,13 +195,13 @@ export function ScorecardModal({ match, data, onClose }: ScorecardModalProps) {
                     Man of the Match
                   </p>
                   <p className="font-display text-lg font-extrabold leading-tight">
-                    <span className="bg-gradient-to-r from-[#FFD700] via-[#FF7A00] to-[#00E5FF] bg-clip-text text-transparent drop-shadow-[0_1px_6px_rgba(255,180,0,0.28)]">
-                      {resolvePlayerName(
-                        data.players,
-                        match.motm.playerId,
-                        match.motm.player
-                      )}
-                    </span>
+                    <PlayerLink
+                      playerId={match.motm.playerId}
+                      teamId={match.motm.teamId}
+                      fallbackName={match.motm.player}
+                      gradient
+                      onClick={onClose}
+                    />
                     {motmTeam && (
                       <span className="ml-2 text-xs font-medium text-[#FAF7F0]/70">
                         ({motmTeam.name})
@@ -214,6 +215,16 @@ export function ScorecardModal({ match, data, onClose }: ScorecardModalProps) {
               </div>
             </div>
           )}
+
+          {/* Full Match Center shortcut */}
+          <Link
+            href={`/matches/${match.matchNumber}`}
+            onClick={onClose}
+            className="flex items-center justify-center gap-1.5 rounded-xl border border-[#D4A017]/40 bg-[#D4A017]/12 px-4 py-2 font-display text-xs font-bold uppercase tracking-[0.08em] text-[#F2C14E] transition-colors hover:bg-[#D4A017] hover:text-[#081426]"
+          >
+            <ExternalLink className="h-3.5 w-3.5" />
+            Open Full 10-Section Match Center
+          </Link>
 
           {/* Match notes */}
           {match.notes && (
@@ -273,12 +284,16 @@ export function ScorecardModal({ match, data, onClose }: ScorecardModalProps) {
                           >
                             <div className="min-w-0">
                               <div className="flex flex-wrap items-center gap-1.5">
-                                <span className="font-medium text-[#FAF7F0]">
-                                  {resolvePlayerName(data.players, b.playerId, b.name)}
-                                  {b.notOut && (
-                                    <span className="ml-0.5 text-[#D4A017]">*</span>
-                                  )}
-                                </span>
+                                <PlayerLink
+                                  playerId={b.playerId}
+                                  teamId={activeInnings.teamId}
+                                  fallbackName={b.name}
+                                  className="font-medium text-[#FAF7F0]"
+                                  onClick={onClose}
+                                />
+                                {b.notOut && (
+                                  <span className="ml-0.5 text-[#D4A017]">*</span>
+                                )}
                                 {b.notOut && (
                                   <span className="rounded bg-[#D4A017]/15 px-1.5 py-0.5 text-[10px] font-semibold text-[#F2C14E]">
                                     NOT OUT
@@ -378,11 +393,12 @@ export function ScorecardModal({ match, data, onClose }: ScorecardModalProps) {
                                 className={`grid ${gridCols} items-center gap-1 px-4 py-2.5 text-sm`}
                               >
                                 <span className="truncate font-medium text-[#FAF7F0]">
-                                  {resolvePlayerName(
-                                    data.players,
-                                    bowler.playerId,
-                                    bowler.name
-                                  )}
+                                  <PlayerLink
+                                    playerId={bowler.playerId}
+                                    teamId={bowlingTeam?.id}
+                                    fallbackName={bowler.name}
+                                    onClick={onClose}
+                                  />
                                 </span>
                                 {hasOvers && (
                                   <span className="text-right font-display text-xs tabular-nums text-[#FAF7F0]/75 sm:text-sm">

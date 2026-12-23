@@ -17,6 +17,7 @@ import {
 import { useSeason } from "@/components/SeasonProvider";
 import { computeAdvancedStats } from "@/lib/statsEngine";
 import { TeamBadge } from "@/components/TeamBadge";
+import { PlayerLink } from "@/components/PlayerLink";
 import { padMatchNumber } from "@/lib/format";
 
 type StatsTab = "mvp" | "batting" | "bowling" | "fielding" | "motm";
@@ -113,8 +114,13 @@ export default function StatsPage() {
             <div className="mt-2 flex items-center gap-2.5">
               <TeamBadge team={awards.playerOfTournament.team} size="sm" />
               <div className="min-w-0">
-                <p className="truncate bg-gradient-to-r from-[#FFD700] via-[#FF7A00] to-[#00E5FF] bg-clip-text font-display text-base font-extrabold text-transparent">
-                  {awards.playerOfTournament.name}
+                <p className="truncate font-display text-base">
+                  <PlayerLink
+                    playerId={awards.playerOfTournament.playerId}
+                    teamId={awards.playerOfTournament.team.id}
+                    fallbackName={awards.playerOfTournament.name}
+                    gradient
+                  />
                 </p>
                 <p className="text-[11px] font-bold text-[#F2C14E]">
                   {awards.playerOfTournament.totalMvpPts} MVP Pts
@@ -133,7 +139,11 @@ export default function StatsPage() {
               <TeamBadge team={awards.orangeCap.team} size="sm" />
               <div className="min-w-0">
                 <p className="truncate font-display text-base font-bold text-[#FAF7F0]">
-                  {awards.orangeCap.name}
+                  <PlayerLink
+                    playerId={awards.orangeCap.playerId}
+                    teamId={awards.orangeCap.team.id}
+                    fallbackName={awards.orangeCap.name}
+                  />
                 </p>
                 <p className="text-[11px] font-bold text-[#FFB74D]">
                   {awards.orangeCap.runs} Runs
@@ -152,7 +162,11 @@ export default function StatsPage() {
               <TeamBadge team={awards.purpleCap.team} size="sm" />
               <div className="min-w-0">
                 <p className="truncate font-display text-base font-bold text-[#FAF7F0]">
-                  {awards.purpleCap.name}
+                  <PlayerLink
+                    playerId={awards.purpleCap.playerId}
+                    teamId={awards.purpleCap.team.id}
+                    fallbackName={awards.purpleCap.name}
+                  />
                 </p>
                 <p className="text-[11px] font-bold text-[#4ADE80]">
                   {awards.purpleCap.wickets} Wickets
@@ -171,7 +185,11 @@ export default function StatsPage() {
               <TeamBadge team={awards.bestAllRounder.team} size="sm" />
               <div className="min-w-0">
                 <p className="truncate font-display text-base font-bold text-[#FAF7F0]">
-                  {awards.bestAllRounder.name}
+                  <PlayerLink
+                    playerId={awards.bestAllRounder.playerId}
+                    teamId={awards.bestAllRounder.team.id}
+                    fallbackName={awards.bestAllRounder.name}
+                  />
                 </p>
                 <p className="text-[11px] font-bold text-[#38BDF8]">
                   {awards.bestAllRounder.runs}R • {awards.bestAllRounder.wickets}W
@@ -190,7 +208,11 @@ export default function StatsPage() {
               <TeamBadge team={awards.bestFielder.team} size="sm" />
               <div className="min-w-0">
                 <p className="truncate font-display text-base font-bold text-[#FAF7F0]">
-                  {awards.bestFielder.name}
+                  <PlayerLink
+                    playerId={awards.bestFielder.playerId}
+                    teamId={awards.bestFielder.team.id}
+                    fallbackName={awards.bestFielder.name}
+                  />
                 </p>
                 <p className="text-[11px] font-bold text-[#D4A017]">
                   {awards.bestFielder.totalDismissals} Dismissals
@@ -313,7 +335,11 @@ export default function StatsPage() {
                     <td className="whitespace-nowrap py-3 pr-3 font-bold text-sm text-[#FAF7F0]">
                       <div className="flex items-center gap-2">
                         <TeamBadge team={row.team} size="xs" />
-                        <span>{row.name}</span>
+                        <PlayerLink
+                          playerId={row.playerId}
+                          teamId={row.team.id}
+                          fallbackName={row.name}
+                        />
                       </div>
                     </td>
                     <td className="whitespace-nowrap py-3 pr-3 text-[#FAF7F0]/70">{row.team.name}</td>
@@ -356,7 +382,13 @@ export default function StatsPage() {
                       <div className="flex items-center gap-2">
                         <TeamBadge team={b.team} size="xs" />
                         <div>
-                          <p className="font-bold text-sm text-[#FAF7F0]">{b.name}</p>
+                          <p className="font-bold text-sm text-[#FAF7F0]">
+                            <PlayerLink
+                              playerId={b.playerId}
+                              teamId={b.team.id}
+                              fallbackName={b.name}
+                            />
+                          </p>
                           <p className="text-[10px] text-[#FAF7F0]/55">{b.team.name}</p>
                         </div>
                       </div>
@@ -404,7 +436,13 @@ export default function StatsPage() {
                       <div className="flex items-center gap-2">
                         <TeamBadge team={bw.team} size="xs" />
                         <div>
-                          <p className="font-bold text-sm text-[#FAF7F0]">{bw.name}</p>
+                          <p className="font-bold text-sm text-[#FAF7F0]">
+                            <PlayerLink
+                              playerId={bw.playerId}
+                              teamId={bw.team.id}
+                              fallbackName={bw.name}
+                            />
+                          </p>
                           <p className="text-[10px] text-[#FAF7F0]/55">{bw.team.name}</p>
                         </div>
                       </div>
@@ -437,7 +475,13 @@ export default function StatsPage() {
                       <span className="w-6 font-display text-xs font-bold text-[#D4A017]">{idx + 1}</span>
                       <TeamBadge team={f.team} size="xs" />
                       <div>
-                        <p className="font-bold text-[#FAF7F0]">{f.name}</p>
+                        <p className="font-bold text-[#FAF7F0]">
+                          <PlayerLink
+                            playerId={f.playerId}
+                            teamId={f.team.id}
+                            fallbackName={f.name}
+                          />
+                        </p>
                         <p className="text-[11px] text-[#FAF7F0]/55">
                           C: {f.catches} • RO: {f.runOuts} • ST: {f.stumpings}
                         </p>
@@ -466,9 +510,12 @@ export default function StatsPage() {
                   <TeamBadge team={leader.team} size="sm" />
                   <div className="min-w-0">
                     <p className="truncate text-sm">
-                      <span className="bg-gradient-to-r from-[#FFD700] via-[#FF7A00] to-[#00E5FF] bg-clip-text font-extrabold text-transparent drop-shadow-[0_1px_5px_rgba(255,180,0,0.22)]">
-                        {leader.player}
-                      </span>
+                      <PlayerLink
+                        playerId={leader.playerId}
+                        teamId={leader.team.id}
+                        fallbackName={leader.player}
+                        gradient
+                      />
                       <span className="ml-2 text-[11px] text-[#FAF7F0]/60">{leader.team.name}</span>
                     </p>
                     <p className="truncate text-[11px] text-[#FAF7F0]/65">
@@ -501,7 +548,18 @@ export default function StatsPage() {
               {records.mostFours ? `${records.mostFours.fours} Fours` : "—"}
             </p>
             <p className="text-xs text-[#FAF7F0]/75">
-              {records.mostFours ? `${records.mostFours.player} (${records.mostFours.team.name})` : "Pending live entries"}
+              {records.mostFours ? (
+                <>
+                  <PlayerLink
+                    teamId={records.mostFours.team.id}
+                    fallbackName={records.mostFours.player}
+                    className="font-semibold text-[#FAF7F0]"
+                  />{" "}
+                  ({records.mostFours.team.name})
+                </>
+              ) : (
+                "Pending live entries"
+              )}
             </p>
           </div>
 
@@ -511,7 +569,18 @@ export default function StatsPage() {
               {records.mostSixes ? `${records.mostSixes.sixes} Sixes` : "0 Recorded"}
             </p>
             <p className="text-xs text-[#FAF7F0]/75">
-              {records.mostSixes ? `${records.mostSixes.player} (${records.mostSixes.team.name})` : "Auto-tracked in Live Scorer"}
+              {records.mostSixes ? (
+                <>
+                  <PlayerLink
+                    teamId={records.mostSixes.team.id}
+                    fallbackName={records.mostSixes.player}
+                    className="font-semibold text-[#FAF7F0]"
+                  />{" "}
+                  ({records.mostSixes.team.name})
+                </>
+              ) : (
+                "Auto-tracked in Live Scorer"
+              )}
             </p>
           </div>
 
@@ -525,9 +594,18 @@ export default function StatsPage() {
                 : "—"}
             </p>
             <p className="text-xs text-[#FAF7F0]/75">
-              {records.fastest50
-                ? `${records.fastest50.player} (${records.fastest50.team.name}) • M${padMatchNumber(records.fastest50.matchNumber)}`
-                : "No 50+ yet"}
+              {records.fastest50 ? (
+                <>
+                  <PlayerLink
+                    teamId={records.fastest50.team.id}
+                    fallbackName={records.fastest50.player}
+                    className="font-semibold text-[#FAF7F0]"
+                  />{" "}
+                  ({records.fastest50.team.name}) • M{padMatchNumber(records.fastest50.matchNumber)}
+                </>
+              ) : (
+                "No 50+ yet"
+              )}
             </p>
             {records.fastest50 && (
               <p className="text-[10px] text-[#FAF7F0]/50">{records.fastest50.note}</p>
@@ -544,9 +622,18 @@ export default function StatsPage() {
                 : "—"}
             </p>
             <p className="text-xs text-[#FAF7F0]/75">
-              {records.bestBowling
-                ? `${records.bestBowling.player} (${records.bestBowling.team.name}) • M${padMatchNumber(records.bestBowling.matchNumber)}`
-                : "—"}
+              {records.bestBowling ? (
+                <>
+                  <PlayerLink
+                    teamId={records.bestBowling.team.id}
+                    fallbackName={records.bestBowling.player}
+                    className="font-semibold text-[#FAF7F0]"
+                  />{" "}
+                  ({records.bestBowling.team.name}) • M{padMatchNumber(records.bestBowling.matchNumber)}
+                </>
+              ) : (
+                "—"
+              )}
             </p>
           </div>
 
@@ -556,9 +643,24 @@ export default function StatsPage() {
               {records.highestPartnership ? `${records.highestPartnership.runs} Runs` : "Live Tracked"}
             </p>
             <p className="text-xs text-[#FAF7F0]/75">
-              {records.highestPartnership
-                ? `${records.highestPartnership.batter1} & ${records.highestPartnership.batter2} (${records.highestPartnership.team.name})`
-                : "Auto-tracked in Pro Live Scorer"}
+              {records.highestPartnership ? (
+                <>
+                  <PlayerLink
+                    teamId={records.highestPartnership.team.id}
+                    fallbackName={records.highestPartnership.batter1}
+                    className="font-semibold text-[#FAF7F0]"
+                  />{" "}
+                  &amp;{" "}
+                  <PlayerLink
+                    teamId={records.highestPartnership.team.id}
+                    fallbackName={records.highestPartnership.batter2}
+                    className="font-semibold text-[#FAF7F0]"
+                  />{" "}
+                  ({records.highestPartnership.team.name})
+                </>
+              ) : (
+                "Auto-tracked in Pro Live Scorer"
+              )}
             </p>
           </div>
 

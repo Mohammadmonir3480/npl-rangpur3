@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { Crown, ShieldCheck, Users } from "lucide-react";
 import { useSeason } from "@/components/SeasonProvider";
 import { TeamBadge } from "@/components/TeamBadge";
@@ -21,16 +22,24 @@ export default function TeamsPage() {
             Teams &amp; Squads
           </h2>
           <p className="text-xs text-[#FAF7F0]/65">
-            Nourish Poultry &amp; Hatchery Ltd. Rangpur-3 • Synced with Central Player Database
+            Nourish Poultry &amp; Hatchery Ltd. Rangpur-3 • Tap any player for career profile
           </p>
         </div>
-        <Image
-          src="/images/nourish-logo.png"
-          alt="Nourish — People Place Planet"
-          width={144}
-          height={41}
-          className="h-9 w-auto object-contain opacity-95"
-        />
+        <div className="flex items-center gap-3">
+          <Link
+            href="/players"
+            className="rounded-xl border border-[#D4A017]/40 bg-[#D4A017]/15 px-3 py-2 font-display text-xs font-bold uppercase tracking-wider text-[#F2C14E] hover:bg-[#D4A017] hover:text-[#081426]"
+          >
+            All Players
+          </Link>
+          <Image
+            src="/images/nourish-logo.png"
+            alt="Nourish — People Place Planet"
+            width={144}
+            height={41}
+            className="h-9 w-auto object-contain opacity-95"
+          />
+        </div>
       </div>
 
       {/* Team Cards Grid */}
@@ -80,10 +89,20 @@ export default function TeamsPage() {
                       </div>
 
                       <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#FAF7F0]/75">
-                        <span className="inline-flex items-center gap-1 font-semibold text-[#F2C14E]">
-                          <Crown className="h-3.5 w-3.5" />
-                          {captainPlayer?.fullName ?? team.captain}
-                        </span>
+                        {captainPlayer ? (
+                          <Link
+                            href={`/players/${captainPlayer.playerId}`}
+                            className="inline-flex items-center gap-1 font-semibold text-[#F2C14E] hover:underline"
+                          >
+                            <Crown className="h-3.5 w-3.5" />
+                            {captainPlayer.fullName}
+                          </Link>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 font-semibold text-[#F2C14E]">
+                            <Crown className="h-3.5 w-3.5" />
+                            {team.captain}
+                          </span>
+                        )}
                         <span className="font-bn text-[#FAF7F0]/65">
                           ({team.captainBn})
                         </span>
@@ -133,13 +152,14 @@ export default function TeamsPage() {
                 </p>
                 <div className="grid grid-cols-2 gap-2">
                   {teamRoster.map((player, index) => (
-                    <div
+                    <Link
                       key={player.playerId}
-                      title={`${player.fullName} • ${player.role} (${player.playerId})`}
+                      href={`/players/${player.playerId}`}
+                      title={`View ${player.fullName} career profile • ${player.role}`}
                       className={`flex items-center gap-1.5 rounded-xl border px-2.5 py-2 text-xs transition-colors sm:px-3 ${
                         player.isCaptain
-                          ? "border-[#D4A017]/40 bg-[#D4A017]/10 font-bold text-[#FAF7F0]"
-                          : "border-[#FAF7F0]/8 bg-[#081426]/55 font-medium text-[#FAF7F0]/85 hover:bg-[#081426]/85"
+                          ? "border-[#D4A017]/40 bg-[#D4A017]/10 font-bold text-[#FAF7F0] hover:border-[#D4A017]"
+                          : "border-[#FAF7F0]/8 bg-[#081426]/55 font-medium text-[#FAF7F0]/85 hover:border-[#D4A017]/45 hover:bg-[#081426]/90"
                       }`}
                     >
                       <span className="w-5 shrink-0 font-display text-[11px] font-semibold tabular-nums text-[#FAF7F0]/45">
@@ -156,7 +176,7 @@ export default function TeamsPage() {
                           C
                         </span>
                       )}
-                    </div>
+                    </Link>
                   ))}
                 </div>
               </div>

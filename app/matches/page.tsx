@@ -1,6 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Award, CalendarDays, ChevronRight, Clock, Flame, Trophy } from "lucide-react";
 import { useSeason } from "@/components/SeasonProvider";
 import { getTeamById } from "@/lib/seasons";
@@ -10,6 +12,7 @@ import {
   padMatchNumber,
 } from "@/lib/format";
 import { TeamBadge } from "@/components/TeamBadge";
+import { PlayerLink } from "@/components/PlayerLink";
 import { ScorecardModal } from "@/components/ScorecardModal";
 import { ShareButton } from "@/components/ShareButton";
 import { buildMatchShareText } from "@/lib/share";
@@ -18,6 +21,7 @@ import type { Match } from "@/types/tournament";
 type FilterTab = "all" | "completed" | "upcoming";
 
 export default function MatchesPage() {
+  const router = useRouter();
   const { data } = useSeason();
   const [filter, setFilter] = useState<FilterTab>("all");
   const [selectedMatch, setSelectedMatch] = useState<Match | null>(null);
@@ -53,7 +57,7 @@ export default function MatchesPage() {
             Fixtures &amp; Results
           </h2>
           <p className="text-xs text-[#FAF7F0]/65">
-            {data.season.leagueMatches} League • {data.season.playoffMatches} Playoffs • {data.season.finalMatches} Grand Final • Tap completed match for scorecard
+            {data.season.leagueMatches} League • {data.season.playoffMatches} Playoffs • {data.season.finalMatches} Grand Final • Tap any match for full Match Center
           </p>
         </div>
       </div>
@@ -110,23 +114,17 @@ export default function MatchesPage() {
             <article
               key={match.id}
               id={`match-card-${padMatchNumber(match.matchNumber)}`}
-              onClick={() => {
-                if (isCompleted) setSelectedMatch(match);
-              }}
+              onClick={() => router.push(`/matches/${match.matchNumber}`)}
               onKeyDown={(e) => {
-                if (isCompleted && (e.key === "Enter" || e.key === " ")) {
+                if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();
-                  setSelectedMatch(match);
+                  router.push(`/matches/${match.matchNumber}`);
                 }
               }}
-              role={isCompleted ? "button" : undefined}
-              tabIndex={isCompleted ? 0 : undefined}
-              className={`glass-card group relative flex flex-col justify-between overflow-hidden rounded-2xl p-4 transition-all ${
-                isCompleted
-                  ? "cursor-pointer hover:-translate-y-0.5 hover:border-[#D4A017]/45 focus:outline-none focus:ring-2 focus:ring-[#D4A017]/60"
-                  : isFinal
-                  ? "border-[#D4A017]/45"
-                  : ""
+              role="link"
+              tabIndex={0}
+              className={`glass-card group relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-2xl p-4 transition-all hover:-translate-y-0.5 hover:border-[#D4A017]/50 focus:outline-none focus:ring-2 focus:ring-[#D4A017]/60 ${
+                isFinal ? "border-[#D4A017]/45" : ""
               }`}
             >
               {isFinal && (
@@ -232,9 +230,12 @@ export default function MatchesPage() {
                           <span className="font-semibold text-[#D4A017]">
                             Man of the Match:
                           </span>
-                          <span className="bg-gradient-to-r from-[#FFD700] via-[#FF7A00] to-[#00E5FF] bg-clip-text font-extrabold text-transparent drop-shadow-[0_1px_4px_rgba(255,180,0,0.22)]">
-                            {match.motm.player}
-                          </span>
+                          <PlayerLink
+                            playerId={match.motm.playerId}
+                            teamId={match.motm.teamId}
+                            fallbackName={match.motm.player}
+                            gradient
+                          />
                           <span className="truncate text-[#FAF7F0]/60">
                             ({match.motm.performance})
                           </span>
@@ -249,10 +250,14 @@ export default function MatchesPage() {
                         copiedLabel="OK"
                         compact
                       />
-                      <span className="inline-flex shrink-0 items-center gap-0.5 font-display text-[11px] font-bold uppercase tracking-wider text-[#D4A017] transition-transform group-hover:translate-x-0.5">
-                        Scorecard
+                      <Link
+                        href={`/matches/${match.matchNumber}`}
+                        onClick={(e) => e.stopPropagation()}
+                        className="inline-flex shrink-0 items-center gap-0.5 font-display text-[11px] font-bold uppercase tracking-wider text-[#D4A017] transition-transform group-hover:translate-x-0.5"
+                      >
+                        Center
                         <ChevronRight className="h-3.5 w-3.5" />
-                      </span>
+                      </Link>
                     </div>
                   </div>
                 ) : (
