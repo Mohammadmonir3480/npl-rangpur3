@@ -74,21 +74,14 @@ export default function HomePage() {
         aria-label="Official NPL 2026 Season 4 Banner"
       >
         <div className="relative h-[2px] w-full broadcast-gold-rule" />
-        <div className="relative aspect-[16/9] w-full sm:aspect-[21/9]">
+        <div className="relative aspect-[16/9] w-full bg-[#081426]">
           <Image
             src="/images/npl-banner.webp"
             alt="Nourish Premier League NPL 2026 Season 4 — Four Teams, One Trophy, One Champion"
             fill
             sizes="(max-width: 1152px) 100vw, 1152px"
-            className="object-cover object-center"
+            className="object-contain object-center"
             priority
-          />
-          <div
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-14"
-            style={{
-              background:
-                "linear-gradient(180deg, transparent 0%, rgba(8,20,38,0.68) 100%)",
-            }}
           />
         </div>
       </section>
