@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -13,6 +13,7 @@ import {
   Radio,
   RotateCcw,
   Save,
+  Sun,
   Undo2,
   X,
 } from "lucide-react";
@@ -36,6 +37,16 @@ import type {
   ShotZone,
 } from "@/types/cricket";
 
+function triggerHaptic(pattern: number | number[]) {
+  if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+    try {
+      navigator.vibrate(pattern);
+    } catch {
+      // Ignore unsupported devices
+    }
+  }
+}
+
 export default function ProLiveScorerPage() {
   const {
     data,
@@ -44,6 +55,44 @@ export default function ProLiveScorerPage() {
     clearLiveMatchState,
     updateMatch,
   } = useSeason();
+
+  const [keepAwake, setKeepAwake] = useState(true);
+  const [wakeLockSupported, setWakeLockSupported] = useState(false);
+
+  useEffect(() => {
+    const supported =
+      typeof navigator !== "undefined" && "wakeLock" in navigator;
+    const initTimer = window.setTimeout(() => setWakeLockSupported(supported), 0);
+    if (!supported || !keepAwake) {
+      return () => window.clearTimeout(initTimer);
+    }
+
+    let sentinel: { release: () => Promise<void> } | null = null;
+    const requestLock = async () => {
+      try {
+        const nav = navigator as Navigator & {
+          wakeLock?: { request: (type: "screen") => Promise<{ release: () => Promise<void> }> };
+        };
+        if (nav.wakeLock && document.visibilityState === "visible") {
+          sentinel = await nav.wakeLock.request("screen");
+        }
+      } catch {
+        // Ignore wake lock rejections (low battery / background tab)
+      }
+    };
+
+    void requestLock();
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") void requestLock();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
+    return () => {
+      window.clearTimeout(initTimer);
+      document.removeEventListener("visibilitychange", onVisibility);
+      if (sentinel) void sentinel.release().catch(() => {});
+    };
+  }, [keepAwake]);
 
   const maxOvers = data.season.oversPerInnings;
   const players = useMemo(() => data.players ?? [], [data.players]);
@@ -248,6 +297,7 @@ export default function ProLiveScorerPage() {
   };
 
   const handleRunTap = (runs: number) => {
+    triggerHaptic(runs >= 4 ? 35 : 18);
     pushBallEvent({
       type: "run",
       batRuns: runs,
@@ -305,6 +355,7 @@ export default function ProLiveScorerPage() {
 
   const handleConfirmWicket = () => {
     if (!activeComputed) return;
+    triggerHaptic([45, 35, 65]);
     pushBallEvent({
       type: "wicket",
       batRuns: 0,
@@ -477,7 +528,7 @@ export default function ProLiveScorerPage() {
     : [];
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 select-none">
       {/* Top Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
@@ -498,13 +549,31 @@ export default function ProLiveScorerPage() {
           </div>
         </div>
 
-        <Link
-          href="/live"
-          className="inline-flex items-center gap-1.5 rounded-xl border border-[#C81D25]/60 bg-[#C81D25]/20 px-3 py-2 font-display text-xs font-bold uppercase tracking-wider text-[#FAF7F0] hover:bg-[#C81D25]/35"
-        >
-          <Radio className="h-3.5 w-3.5 text-[#FF6B72]" />
-          Open /live View
-        </Link>
+        <div className="flex items-center gap-2">
+          {wakeLockSupported && (
+            <button
+              type="button"
+              id="live-scorer-wakelock-toggle"
+              onClick={() => setKeepAwake((prev) => !prev)}
+              className={`inline-flex cursor-pointer items-center gap-1 rounded-xl border px-2.5 py-2 font-display text-[11px] font-bold uppercase tracking-wider transition-colors ${
+                keepAwake
+                  ? "border-[#4ADE80]/50 bg-[#1E6B3A]/25 text-[#86EFAC]"
+                  : "border-[#FAF7F0]/15 bg-[#081426] text-[#FAF7F0]/60"
+              }`}
+              title="Keep phone screen awake while scoring"
+            >
+              <Sun className="h-3.5 w-3.5" />
+              <span>{keepAwake ? "Awake" : "Sleep OK"}</span>
+            </button>
+          )}
+          <Link
+            href="/live"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#C81D25]/60 bg-[#C81D25]/20 px-3 py-2 font-display text-xs font-bold uppercase tracking-wider text-[#FAF7F0] hover:bg-[#C81D25]/35"
+          >
+            <Radio className="h-3.5 w-3.5 text-[#FF6B72]" />
+            Open /live View
+          </Link>
+        </div>
       </div>
 
       {toast && (

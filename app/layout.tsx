@@ -5,6 +5,7 @@ import "./globals.css";
 import { SeasonProvider } from "@/components/SeasonProvider";
 import { AppHeader } from "@/components/AppHeader";
 import { BottomNav } from "@/components/BottomNav";
+import { OfflineBanner } from "@/components/OfflineBanner";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 
 const montserrat = Montserrat({
@@ -68,6 +69,7 @@ export default function RootLayout({
         <SeasonProvider>
           <div className="flex min-h-screen flex-col">
             <AppHeader />
+            <OfflineBanner />
             <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-24 pt-5 sm:px-6 lg:pb-12 lg:pt-7">
               {children}
             </main>

@@ -1,6 +1,8 @@
-const CACHE_NAME = "npl-rangpur3-v6";
+const CACHE_NAME = "npl-rangpur3-v7";
+const OFFLINE_URL = "/offline";
 const PRECACHE_URLS = [
   "/",
+  "/offline",
   "/live",
   "/matches",
   "/table",
@@ -17,6 +19,7 @@ const PRECACHE_URLS = [
   "/admin/poster-generator",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
+  "/icons/icon-512-maskable.png",
   "/images/npl-trophy.png",
   "/images/nourish-logo.png",
   "/images/npl-banner.webp",
@@ -58,19 +61,35 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
+  // Never intercept API routes or Digital Asset Links so auth & verification stay fresh
+  if (
+    url.pathname.startsWith("/api/") ||
+    url.pathname.startsWith("/.well-known/")
+  ) {
+    return;
+  }
+
+  // Network-first for navigation with cached route -> /offline -> / fallback
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          const clone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+          if (response.ok) {
+            const clone = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+          }
           return response;
         })
-        .catch(() => caches.match(request).then((res) => res || caches.match("/")))
+        .catch(() =>
+          caches
+            .match(request)
+            .then((res) => res || caches.match(OFFLINE_URL) || caches.match("/"))
+        )
     );
     return;
   }
 
+  // Cache-first for static assets
   event.respondWith(
     caches.match(request).then((cached) => {
       if (cached) return cached;
