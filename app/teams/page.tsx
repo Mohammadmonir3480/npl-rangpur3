@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { Crown, ShieldCheck, Users } from "lucide-react";
 import { useSeason } from "@/components/SeasonProvider";
 import { TeamBadge } from "@/components/TeamBadge";
@@ -8,18 +9,27 @@ export default function TeamsPage() {
   const { data, standings } = useSeason();
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       {/* Header */}
-      <div>
-        <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#D4A017]">
-          {data.season.label} • {data.teams.length} Franchises
-        </p>
-        <h2 className="font-display text-2xl font-bold uppercase tracking-wide text-[#FAF7F0] sm:text-3xl">
-          Teams &amp; Squads
-        </h2>
-        <p className="text-xs text-[#FAF7F0]/65">
-          {data.league.organizer} • Official verified player rosters
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#D4A017]">
+            {data.season.label} • {data.teams.length} Franchises
+          </p>
+          <h2 className="font-display text-2xl font-bold uppercase tracking-wide text-[#FAF7F0] sm:text-3xl">
+            Teams &amp; Squads
+          </h2>
+          <p className="text-xs text-[#FAF7F0]/65">
+            Nourish Poultry &amp; Hatchery Ltd. Rangpur-3 • Official verified player rosters
+          </p>
+        </div>
+        <Image
+          src="/images/nourish-logo.png"
+          alt="Nourish — People Place Planet"
+          width={144}
+          height={41}
+          className="h-9 w-auto object-contain opacity-95"
+        />
       </div>
 
       {/* Team Cards Grid */}
@@ -45,12 +55,12 @@ export default function TeamsPage() {
               <div
                 className="border-b border-[#FAF7F0]/10 p-5"
                 style={{
-                  background: `linear-gradient(135deg, ${team.colors.primary}22 0%, rgba(8,20,38,0.4) 65%)`,
+                  background: `linear-gradient(135deg, ${team.colors.primary}26 0%, rgba(8,20,38,0.45) 65%)`,
                 }}
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3.5">
-                    <TeamBadge team={team} size="lg" />
+                    <TeamBadge team={team} size="xl" />
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
                         <h3 className="font-display text-xl font-bold uppercase tracking-wide text-[#FAF7F0]">
@@ -223,6 +233,72 @@ export default function TeamsPage() {
               ))}
             </tbody>
           </table>
+        </div>
+      </section>
+
+      {/* Official Season 4 Poster & Championship Trophy Showcase */}
+      <section className="glass-card-elevated overflow-hidden rounded-2xl p-5 sm:p-6">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#D4A017]">
+              Official Tournament Media
+            </p>
+            <h3 className="font-display text-lg font-bold uppercase tracking-wide text-[#FAF7F0]">
+              NPL Season 4 (2026) — Poster &amp; Trophy
+            </h3>
+          </div>
+          <span className="text-[11px] font-medium text-[#FAF7F0]/60">
+            15–31 December 2026 • Nourish Rangpur-3 Farm Ground
+          </span>
+        </div>
+
+        <div className="grid items-center gap-5 md:grid-cols-[1fr_1.1fr]">
+          <div className="relative mx-auto w-full max-w-sm overflow-hidden rounded-2xl border border-[#D4A017]/35 shadow-xl">
+            <Image
+              src="/images/npl-poster.jpg"
+              alt="Nourish Premier League 2026 Season 4 Official Poster"
+              width={600}
+              height={800}
+              className="h-auto w-full object-cover"
+            />
+          </div>
+
+          <div className="flex flex-col items-center gap-4 text-center">
+            <div className="relative flex h-64 w-56 items-center justify-center sm:h-72 sm:w-64">
+              <div
+                className="pointer-events-none absolute inset-0 rounded-full opacity-40 blur-2xl"
+                style={{
+                  background: "radial-gradient(circle, #D4A017 0%, transparent 68%)",
+                }}
+              />
+              <Image
+                src="/images/npl-trophy.png"
+                alt="Official Nourish Premier League Championship Trophy"
+                width={260}
+                height={345}
+                className="relative h-full w-auto object-contain drop-shadow-[0_14px_30px_rgba(212,160,23,0.35)]"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <p className="font-display text-base font-bold uppercase tracking-[0.12em] text-[#F2C14E]">
+                Four Teams • One Trophy • One Champion
+              </p>
+              <p className="max-w-sm text-xs text-[#FAF7F0]/70">
+                Organized by Nourish Poultry &amp; Hatchery Ltd., Rangpur-3 —{" "}
+                <span className="font-semibold text-[#FAF7F0]">Play. Bond. Celebrate.</span>
+              </p>
+              <div className="pt-2">
+                <Image
+                  src="/images/nourish-logo.png"
+                  alt="Nourish — People Place Planet"
+                  width={180}
+                  height={51}
+                  className="mx-auto h-10 w-auto object-contain"
+                />
+              </div>
+            </div>
+          </div>
         </div>
       </section>
     </div>

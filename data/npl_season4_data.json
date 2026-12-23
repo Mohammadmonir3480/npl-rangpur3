@@ -43,19 +43,46 @@
         "secondary": "#102542"
       },
       "squad": [
-        { "name": "Lalit Roy", "role": "Captain", "isCaptain": true },
-        { "name": "Ismail" },
-        { "name": "Saikat" },
-        { "name": "Monir" },
-        { "name": "Siam" },
-        { "name": "Karyum" },
-        { "name": "Amirul" },
-        { "name": "Alom" },
-        { "name": "Ershadul" },
-        { "name": "Abdullah" },
-        { "name": "Faruk" },
-        { "name": "Sadab" }
-      ]
+        {
+          "name": "Lalit Roy",
+          "role": "Captain",
+          "isCaptain": true
+        },
+        {
+          "name": "Ismail"
+        },
+        {
+          "name": "Saikat"
+        },
+        {
+          "name": "Monir"
+        },
+        {
+          "name": "Siam"
+        },
+        {
+          "name": "Karyum"
+        },
+        {
+          "name": "Amirul"
+        },
+        {
+          "name": "Alom"
+        },
+        {
+          "name": "Ershadul"
+        },
+        {
+          "name": "Abdullah"
+        },
+        {
+          "name": "Faruk"
+        },
+        {
+          "name": "Sadab"
+        }
+      ],
+      "logo": "/images/teams/strikers.png"
     },
     {
       "id": "super-kings",
@@ -68,18 +95,43 @@
         "secondary": "#102542"
       },
       "squad": [
-        { "name": "Nazmul", "role": "Captain", "isCaptain": true },
-        { "name": "Ashraful" },
-        { "name": "Ataur" },
-        { "name": "Somores" },
-        { "name": "Masud (Egg)" },
-        { "name": "Joydeb" },
-        { "name": "Labu" },
-        { "name": "Olikanto" },
-        { "name": "Jafor" },
-        { "name": "Sabuj Ali" },
-        { "name": "Anisur" }
-      ]
+        {
+          "name": "Nazmul",
+          "role": "Captain",
+          "isCaptain": true
+        },
+        {
+          "name": "Ashraful"
+        },
+        {
+          "name": "Ataur"
+        },
+        {
+          "name": "Somores"
+        },
+        {
+          "name": "Masud (Egg)"
+        },
+        {
+          "name": "Joydeb"
+        },
+        {
+          "name": "Labu"
+        },
+        {
+          "name": "Olikanto"
+        },
+        {
+          "name": "Jafor"
+        },
+        {
+          "name": "Sabuj Ali"
+        },
+        {
+          "name": "Anisur"
+        }
+      ],
+      "logo": "/images/teams/super-kings.png"
     },
     {
       "id": "thunderbolt",
@@ -92,18 +144,43 @@
         "secondary": "#D4A017"
       },
       "squad": [
-        { "name": "Anupam Roy", "role": "Captain", "isCaptain": true },
-        { "name": "Sadekul" },
-        { "name": "Juwel" },
-        { "name": "Midul" },
-        { "name": "Saurav" },
-        { "name": "Islam" },
-        { "name": "Kamol" },
-        { "name": "Chattra" },
-        { "name": "Robiul" },
-        { "name": "Fahim" },
-        { "name": "Jibon" }
-      ]
+        {
+          "name": "Anupam Roy",
+          "role": "Captain",
+          "isCaptain": true
+        },
+        {
+          "name": "Sadekul"
+        },
+        {
+          "name": "Juwel"
+        },
+        {
+          "name": "Midul"
+        },
+        {
+          "name": "Saurav"
+        },
+        {
+          "name": "Islam"
+        },
+        {
+          "name": "Kamol"
+        },
+        {
+          "name": "Chattra"
+        },
+        {
+          "name": "Robiul"
+        },
+        {
+          "name": "Fahim"
+        },
+        {
+          "name": "Jibon"
+        }
+      ],
+      "logo": "/images/teams/thunderbolt.png"
     },
     {
       "id": "royals",
@@ -116,18 +193,43 @@
         "secondary": "#0288D1"
       },
       "squad": [
-        { "name": "Imran Khan", "role": "Captain", "isCaptain": true },
-        { "name": "Mitu" },
-        { "name": "Mannan" },
-        { "name": "Shibu" },
-        { "name": "Raton" },
-        { "name": "Masud (Sec.)" },
-        { "name": "Mamun" },
-        { "name": "Sujon" },
-        { "name": "Ilias" },
-        { "name": "Nirmol" },
-        { "name": "Profullo" }
-      ]
+        {
+          "name": "Imran Khan",
+          "role": "Captain",
+          "isCaptain": true
+        },
+        {
+          "name": "Mitu"
+        },
+        {
+          "name": "Mannan"
+        },
+        {
+          "name": "Shibu"
+        },
+        {
+          "name": "Raton"
+        },
+        {
+          "name": "Masud (Sec.)"
+        },
+        {
+          "name": "Mamun"
+        },
+        {
+          "name": "Sujon"
+        },
+        {
+          "name": "Ilias"
+        },
+        {
+          "name": "Nirmol"
+        },
+        {
+          "name": "Profullo"
+        }
+      ],
+      "logo": "/images/teams/royals.png"
     }
   ],
   "matches": [
@@ -161,15 +263,39 @@
           "allOut": false,
           "extras": 9,
           "batting": [
-            { "name": "Ashraful", "runs": 50, "notOut": true },
-            { "name": "Nazmul", "runs": 13 },
-            { "name": "Ataur", "runs": 6 },
-            { "name": "Somores", "runs": 6 },
-            { "name": "Masud", "runs": 1 }
+            {
+              "name": "Ashraful",
+              "runs": 50,
+              "notOut": true
+            },
+            {
+              "name": "Nazmul",
+              "runs": 13
+            },
+            {
+              "name": "Ataur",
+              "runs": 6
+            },
+            {
+              "name": "Somores",
+              "runs": 6
+            },
+            {
+              "name": "Masud",
+              "runs": 1
+            }
           ],
           "bowlingByOpponent": [
-            { "name": "Sujon", "wickets": 2, "runs": 20 },
-            { "name": "Roton", "wickets": 1, "runs": 12 }
+            {
+              "name": "Sujon",
+              "wickets": 2,
+              "runs": 20
+            },
+            {
+              "name": "Roton",
+              "wickets": 1,
+              "runs": 12
+            }
           ],
           "scorecardPartial": true
         },
@@ -181,16 +307,48 @@
           "balls": 59,
           "allOut": true,
           "batting": [
-            { "name": "Imran Khan", "runs": 9 },
-            { "name": "Mamun", "runs": 8 },
-            { "name": "Sujon", "runs": 8 },
-            { "name": "Masud", "runs": 4 }
+            {
+              "name": "Imran Khan",
+              "runs": 9
+            },
+            {
+              "name": "Mamun",
+              "runs": 8
+            },
+            {
+              "name": "Sujon",
+              "runs": 8
+            },
+            {
+              "name": "Masud",
+              "runs": 4
+            }
           ],
           "bowlingByOpponent": [
-            { "name": "Ataur", "overs": "2.5", "wickets": 6, "runs": 9 },
-            { "name": "Joydeb", "maidens": 2, "wickets": 2, "runs": 8 },
-            { "name": "Ashraful", "overs": "2.0", "maidens": 1, "wickets": 1, "runs": 1 },
-            { "name": "Masud", "wickets": 1, "runs": 11 }
+            {
+              "name": "Ataur",
+              "overs": "2.5",
+              "wickets": 6,
+              "runs": 9
+            },
+            {
+              "name": "Joydeb",
+              "maidens": 2,
+              "wickets": 2,
+              "runs": 8
+            },
+            {
+              "name": "Ashraful",
+              "overs": "2.0",
+              "maidens": 1,
+              "wickets": 1,
+              "runs": 1
+            },
+            {
+              "name": "Masud",
+              "wickets": 1,
+              "runs": 11
+            }
           ],
           "scorecardPartial": true
         }
@@ -261,7 +419,10 @@
           "balls": 72,
           "allOut": false,
           "batting": [
-            { "name": "Nazmul", "runs": 13 }
+            {
+              "name": "Nazmul",
+              "runs": 13
+            }
           ],
           "bowlingByOpponent": [],
           "scorecardPartial": true
@@ -274,7 +435,10 @@
           "balls": 67,
           "allOut": false,
           "batting": [
-            { "name": "Lalit Roy", "runs": 27 }
+            {
+              "name": "Lalit Roy",
+              "runs": 27
+            }
           ],
           "bowlingByOpponent": [],
           "scorecardPartial": true
@@ -384,8 +548,14 @@
           "balls": 72,
           "allOut": false,
           "batting": [
-            { "name": "Anupam Roy", "runs": 18 },
-            { "name": "Sadekul", "runs": 14 }
+            {
+              "name": "Anupam Roy",
+              "runs": 18
+            },
+            {
+              "name": "Sadekul",
+              "runs": 14
+            }
           ],
           "bowlingByOpponent": [],
           "scorecardPartial": true
@@ -399,10 +569,26 @@
           "allOut": false,
           "batting": [],
           "bowlingByOpponent": [
-            { "name": "Sadekul", "overs": "3.0", "wickets": 4, "runs": 8 },
-            { "name": "Juwel", "wickets": 2, "runs": 6 },
-            { "name": "Midul", "wickets": 1, "runs": 5 },
-            { "name": "Anupam Roy", "wickets": 1 }
+            {
+              "name": "Sadekul",
+              "overs": "3.0",
+              "wickets": 4,
+              "runs": 8
+            },
+            {
+              "name": "Juwel",
+              "wickets": 2,
+              "runs": 6
+            },
+            {
+              "name": "Midul",
+              "wickets": 1,
+              "runs": 5
+            },
+            {
+              "name": "Anupam Roy",
+              "wickets": 1
+            }
           ],
           "scorecardPartial": true
         }
@@ -438,20 +624,63 @@
           "allOut": false,
           "extras": 15,
           "batting": [
-            { "name": "Nazmul", "runs": 15 },
-            { "name": "Ashraful", "runs": 15 },
-            { "name": "Ataur", "runs": 0 },
-            { "name": "Somores", "runs": 8 },
-            { "name": "Masud (Egg)", "runs": 4 },
-            { "name": "Joydeb", "runs": 4 },
-            { "name": "Labu", "runs": 0 },
-            { "name": "Olikanto", "runs": 4, "notOut": true }
+            {
+              "name": "Nazmul",
+              "runs": 15
+            },
+            {
+              "name": "Ashraful",
+              "runs": 15
+            },
+            {
+              "name": "Ataur",
+              "runs": 0
+            },
+            {
+              "name": "Somores",
+              "runs": 8
+            },
+            {
+              "name": "Masud (Egg)",
+              "runs": 4
+            },
+            {
+              "name": "Joydeb",
+              "runs": 4
+            },
+            {
+              "name": "Labu",
+              "runs": 0
+            },
+            {
+              "name": "Olikanto",
+              "runs": 4,
+              "notOut": true
+            }
           ],
           "bowlingByOpponent": [
-            { "name": "Mitu", "wickets": 3, "runs": 22 },
-            { "name": "Shibu", "maidens": 1, "wickets": 2, "runs": 5 },
-            { "name": "Sujon", "maidens": 1, "wickets": 1, "runs": 14 },
-            { "name": "Raton", "wickets": 1, "runs": 24 }
+            {
+              "name": "Mitu",
+              "wickets": 3,
+              "runs": 22
+            },
+            {
+              "name": "Shibu",
+              "maidens": 1,
+              "wickets": 2,
+              "runs": 5
+            },
+            {
+              "name": "Sujon",
+              "maidens": 1,
+              "wickets": 1,
+              "runs": 14
+            },
+            {
+              "name": "Raton",
+              "wickets": 1,
+              "runs": 24
+            }
           ]
         },
         {
@@ -463,20 +692,65 @@
           "allOut": false,
           "extras": 7,
           "batting": [
-            { "name": "Imran Khan", "runs": 5 },
-            { "name": "Mitu", "runs": 12 },
-            { "name": "Mannan", "runs": 1 },
-            { "name": "Shibu", "runs": 3 },
-            { "name": "Raton", "runs": 0 },
-            { "name": "Sujon", "runs": 4 },
-            { "name": "Ilias", "runs": 0 },
-            { "name": "Profullo", "runs": 0 }
+            {
+              "name": "Imran Khan",
+              "runs": 5
+            },
+            {
+              "name": "Mitu",
+              "runs": 12
+            },
+            {
+              "name": "Mannan",
+              "runs": 1
+            },
+            {
+              "name": "Shibu",
+              "runs": 3
+            },
+            {
+              "name": "Raton",
+              "runs": 0
+            },
+            {
+              "name": "Sujon",
+              "runs": 4
+            },
+            {
+              "name": "Ilias",
+              "runs": 0
+            },
+            {
+              "name": "Profullo",
+              "runs": 0
+            }
           ],
           "bowlingByOpponent": [
-            { "name": "Ashraful", "overs": "3.0", "wickets": 3, "runs": 10 },
-            { "name": "Masud", "maidens": 1, "wickets": 2, "runs": 9 },
-            { "name": "Ataur", "maidens": 1, "wickets": 2, "runs": 11 },
-            { "name": "Joydeb", "overs": "3.0", "maidens": 2, "wickets": 1, "runs": 2 }
+            {
+              "name": "Ashraful",
+              "overs": "3.0",
+              "wickets": 3,
+              "runs": 10
+            },
+            {
+              "name": "Masud",
+              "maidens": 1,
+              "wickets": 2,
+              "runs": 9
+            },
+            {
+              "name": "Ataur",
+              "maidens": 1,
+              "wickets": 2,
+              "runs": 11
+            },
+            {
+              "name": "Joydeb",
+              "overs": "3.0",
+              "maidens": 2,
+              "wickets": 1,
+              "runs": 2
+            }
           ]
         }
       ]
@@ -511,20 +785,66 @@
           "allOut": false,
           "extras": 11,
           "batting": [
-            { "name": "Lalit Roy", "runs": 0 },
-            { "name": "Ismail", "runs": 0 },
-            { "name": "Saikat", "runs": 4 },
-            { "name": "Monir", "runs": 40, "notOut": true, "notes": "9 fours, 4 ones" },
-            { "name": "Karyum", "runs": 0 },
-            { "name": "Alom", "runs": 1 },
-            { "name": "Ershadul", "runs": 5, "notOut": true }
+            {
+              "name": "Lalit Roy",
+              "runs": 0
+            },
+            {
+              "name": "Ismail",
+              "runs": 0
+            },
+            {
+              "name": "Saikat",
+              "runs": 4
+            },
+            {
+              "name": "Monir",
+              "runs": 40,
+              "notOut": true,
+              "notes": "9 fours, 4 ones"
+            },
+            {
+              "name": "Karyum",
+              "runs": 0
+            },
+            {
+              "name": "Alom",
+              "runs": 1
+            },
+            {
+              "name": "Ershadul",
+              "runs": 5,
+              "notOut": true
+            }
           ],
           "bowlingByOpponent": [
-            { "name": "Sadekul", "maidens": 1, "wickets": 2, "runs": 7 },
-            { "name": "Anupam Roy", "maidens": 1, "wickets": 0, "runs": 10 },
-            { "name": "Midul", "wickets": 0, "runs": 26 },
-            { "name": "Juwel", "wickets": 0, "runs": 23 },
-            { "name": "Kamol", "wickets": 0, "runs": 1 }
+            {
+              "name": "Sadekul",
+              "maidens": 1,
+              "wickets": 2,
+              "runs": 7
+            },
+            {
+              "name": "Anupam Roy",
+              "maidens": 1,
+              "wickets": 0,
+              "runs": 10
+            },
+            {
+              "name": "Midul",
+              "wickets": 0,
+              "runs": 26
+            },
+            {
+              "name": "Juwel",
+              "wickets": 0,
+              "runs": 23
+            },
+            {
+              "name": "Kamol",
+              "wickets": 0,
+              "runs": 1
+            }
           ]
         },
         {
@@ -536,20 +856,63 @@
           "allOut": false,
           "extras": 9,
           "batting": [
-            { "name": "Sadekul", "runs": 16 },
-            { "name": "Anupam Roy", "runs": 1 },
-            { "name": "Juwel", "runs": 10 },
-            { "name": "Midul", "runs": 0 },
-            { "name": "Kamol", "runs": 8 },
-            { "name": "Chattra", "runs": 0, "notOut": true },
-            { "name": "Fahim", "runs": 4 }
+            {
+              "name": "Sadekul",
+              "runs": 16
+            },
+            {
+              "name": "Anupam Roy",
+              "runs": 1
+            },
+            {
+              "name": "Juwel",
+              "runs": 10
+            },
+            {
+              "name": "Midul",
+              "runs": 0
+            },
+            {
+              "name": "Kamol",
+              "runs": 8
+            },
+            {
+              "name": "Chattra",
+              "runs": 0,
+              "notOut": true
+            },
+            {
+              "name": "Fahim",
+              "runs": 4
+            }
           ],
           "bowlingByOpponent": [
-            { "name": "Alom", "wickets": 3, "runs": 12 },
-            { "name": "Saikat", "wickets": 2, "runs": 19 },
-            { "name": "Ismail", "wickets": 0, "runs": 8 },
-            { "name": "Lalit Roy", "maidens": 1, "wickets": 0, "runs": 10 },
-            { "name": "Sadab", "wickets": 0, "runs": 5 }
+            {
+              "name": "Alom",
+              "wickets": 3,
+              "runs": 12
+            },
+            {
+              "name": "Saikat",
+              "wickets": 2,
+              "runs": 19
+            },
+            {
+              "name": "Ismail",
+              "wickets": 0,
+              "runs": 8
+            },
+            {
+              "name": "Lalit Roy",
+              "maidens": 1,
+              "wickets": 0,
+              "runs": 10
+            },
+            {
+              "name": "Sadab",
+              "wickets": 0,
+              "runs": 5
+            }
           ]
         }
       ]

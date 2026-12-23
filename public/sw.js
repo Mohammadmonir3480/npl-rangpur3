@@ -1,4 +1,4 @@
-const CACHE_NAME = "npl-rangpur3-v2";
+const CACHE_NAME = "npl-rangpur3-v3";
 const PRECACHE_URLS = [
   "/",
   "/matches",
@@ -8,8 +8,15 @@ const PRECACHE_URLS = [
   "/admin",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
-  "/images/npl-crest.jpg",
+  "/images/npl-trophy.png",
+  "/images/nourish-logo.png",
+  "/images/npl-banner.webp",
+  "/images/npl-poster.jpg",
   "/images/stadium-hero.jpg",
+  "/images/teams/strikers.png",
+  "/images/teams/super-kings.png",
+  "/images/teams/thunderbolt.png",
+  "/images/teams/royals.png",
 ];
 
 self.addEventListener("install", (event) => {
@@ -42,7 +49,6 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Network-first for HTML navigations so fresh scores load immediately when online
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request)
@@ -56,13 +62,17 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Cache-first for static assets
   event.respondWith(
     caches.match(request).then((cached) => {
       if (cached) return cached;
       return fetch(request)
         .then((response) => {
-          if (response.ok && (url.pathname.startsWith("/_next/static") || url.pathname.startsWith("/images") || url.pathname.startsWith("/icons"))) {
+          if (
+            response.ok &&
+            (url.pathname.startsWith("/_next/static") ||
+              url.pathname.startsWith("/images") ||
+              url.pathname.startsWith("/icons"))
+          ) {
             const clone = response.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
           }

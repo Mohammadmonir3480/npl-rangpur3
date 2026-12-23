@@ -39,13 +39,13 @@ export function AppHeader() {
           className="group flex min-w-0 items-center gap-2 sm:gap-3"
           id="header-brand-link"
         >
-          <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-xl border border-[#D4A017]/50 bg-[#102542] shadow-md transition-transform group-hover:scale-105 sm:h-11 sm:w-11">
+          <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#D4A017]/50 bg-[#0B1B32] p-0.5 shadow-md transition-transform group-hover:scale-105 sm:h-11 sm:w-11">
             <Image
-              src="/images/npl-crest.jpg"
-              alt="NPL Crest"
-              fill
-              sizes="44px"
-              className="object-cover"
+              src="/images/npl-trophy.png"
+              alt="NPL Championship Trophy"
+              width={40}
+              height={40}
+              className="h-full w-full object-contain drop-shadow-[0_2px_6px_rgba(212,160,23,0.45)]"
               priority
             />
           </div>

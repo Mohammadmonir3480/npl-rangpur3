@@ -68,6 +68,31 @@ export default function HomePage() {
         </span>
       </div>
 
+      {/* Official Season 4 Tournament Banner */}
+      <section
+        className="glass-card-elevated relative overflow-hidden rounded-3xl"
+        aria-label="Official NPL 2026 Season 4 Banner"
+      >
+        <div className="relative h-[2px] w-full broadcast-gold-rule" />
+        <div className="relative aspect-[16/9] w-full sm:aspect-[21/9]">
+          <Image
+            src="/images/npl-banner.webp"
+            alt="Nourish Premier League NPL 2026 Season 4 — Four Teams, One Trophy, One Champion"
+            fill
+            sizes="(max-width: 1152px) 100vw, 1152px"
+            className="object-cover object-center"
+            priority
+          />
+          <div
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-14"
+            style={{
+              background:
+                "linear-gradient(180deg, transparent 0%, rgba(8,20,38,0.68) 100%)",
+            }}
+          />
+        </div>
+      </section>
+
       {/* NEXT MATCH HERO CARD */}
       {nextMatch && (
         <section
@@ -128,7 +153,7 @@ export default function HomePage() {
                     C: {nextTeam1?.captain}
                   </p>
                 </div>
-                <TeamBadge team={nextTeam1} size="lg" className="order-1 sm:order-2" />
+                <TeamBadge team={nextTeam1} size="xl" className="order-1 sm:order-2" />
               </div>
 
               <div className="flex flex-col items-center">
@@ -141,7 +166,7 @@ export default function HomePage() {
               </div>
 
               <div className="flex flex-col items-center gap-2.5 text-center sm:flex-row sm:justify-start sm:text-left">
-                <TeamBadge team={nextTeam2} size="lg" />
+                <TeamBadge team={nextTeam2} size="xl" />
                 <div>
                   <p className="font-display text-lg font-bold uppercase leading-tight tracking-wide text-[#FAF7F0] sm:text-2xl">
                     {nextTeam2?.name.replace("Nourish ", "") ?? nextMatch.team2Label}

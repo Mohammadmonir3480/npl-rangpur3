@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { Calculator, Info, ShieldCheck, Trophy } from "lucide-react";
 import { useSeason } from "@/components/SeasonProvider";
 import { StandingsTable } from "@/components/StandingsTable";
@@ -41,51 +42,77 @@ export default function TablePage() {
         topQualifiers={data.season.topQualifiers}
       />
 
-      {/* Playoff Scenario Preview */}
-      <section className="glass-card rounded-2xl p-4 sm:p-5" aria-label="Playoff scenario">
-        <div className="mb-3 flex items-center gap-2">
-          <Trophy className="h-4 w-4 text-[#D4A017]" />
-          <h3 className="font-display text-sm font-bold uppercase tracking-[0.1em] text-[#FAF7F0]">
-            {t.table.playoffBracket}
-          </h3>
-        </div>
-        <div className="grid gap-3 sm:grid-cols-3">
-          {standings.slice(0, 3).map((row) => (
+      {/* Playoff Scenario Preview with Official NPL Trophy */}
+      <section className="glass-card-elevated relative overflow-hidden rounded-2xl p-4 sm:p-6" aria-label="Playoff scenario">
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+          <div className="relative mx-auto flex h-32 w-28 shrink-0 items-center justify-center sm:mx-0 sm:h-40 sm:w-32">
             <div
-              key={`playoff-${row.team.id}`}
-              className={`rounded-xl border p-3.5 ${
-                row.qualified
-                  ? "border-[#D4A017]/50 bg-[#D4A017]/10"
-                  : "border-[#1E6B3A]/45 bg-[#1E6B3A]/12"
-              }`}
-            >
-              <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider">
-                <span className={row.qualified ? "text-[#F2C14E]" : "text-[#4ADE80]"}>
-                  Seed #{row.rank}
-                </span>
-                <span className="text-[#FAF7F0]/70">
-                  {row.qualified ? "CLINCHED (Q)" : "IN ZONE"}
-                </span>
+              className="pointer-events-none absolute inset-0 rounded-full opacity-45 blur-xl"
+              style={{
+                background: "radial-gradient(circle, #D4A017 0%, transparent 70%)",
+              }}
+            />
+            <Image
+              src="/images/npl-trophy.png"
+              alt="Official Nourish Premier League Championship Trophy"
+              width={128}
+              height={170}
+              className="relative h-full w-auto object-contain drop-shadow-[0_10px_24px_rgba(212,160,23,0.35)]"
+            />
+          </div>
+
+          <div className="flex-1 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Trophy className="h-4 w-4 text-[#D4A017]" />
+                <h3 className="font-display text-sm font-bold uppercase tracking-[0.1em] text-[#FAF7F0] sm:text-base">
+                  {t.table.playoffBracket}
+                </h3>
               </div>
-              <div className="mt-2 flex items-center gap-2.5">
-                <TeamBadge team={row.team} size="sm" />
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-bold text-[#FAF7F0]">
-                    {row.team.name.replace("Nourish ", "")}
-                  </p>
-                  <p className="text-[11px] tabular-nums text-[#FAF7F0]/60">
-                    {row.points} Pts • {row.nrrFormatted}
-                  </p>
-                </div>
-              </div>
+              <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#D4A017]">
+                Four Teams • One Trophy • One Champion
+              </span>
             </div>
-          ))}
+
+            <div className="grid gap-3 sm:grid-cols-3">
+              {standings.slice(0, 3).map((row) => (
+                <div
+                  key={`playoff-${row.team.id}`}
+                  className={`rounded-xl border p-3 ${
+                    row.qualified
+                      ? "border-[#D4A017]/50 bg-[#D4A017]/10"
+                      : "border-[#1E6B3A]/45 bg-[#1E6B3A]/12"
+                  }`}
+                >
+                  <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider">
+                    <span className={row.qualified ? "text-[#F2C14E]" : "text-[#4ADE80]"}>
+                      Seed #{row.rank}
+                    </span>
+                    <span className="text-[#FAF7F0]/70">
+                      {row.qualified ? "CLINCHED (Q)" : "IN ZONE"}
+                    </span>
+                  </div>
+                  <div className="mt-2 flex items-center gap-2.5">
+                    <TeamBadge team={row.team} size="md" />
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-bold text-[#FAF7F0]">
+                        {row.team.name.replace("Nourish ", "")}
+                      </p>
+                      <p className="text-[11px] tabular-nums text-[#FAF7F0]/60">
+                        {row.points} Pts • {row.nrrFormatted}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+            {standings[3] && (
+              <p className="text-xs text-[#FAF7F0]/65">
+                Bubble watch: <strong className="text-[#FAF7F0]">{standings[3].team.name}</strong> ({standings[3].points} pts, {standings[3].nrrFormatted}) trails #{standings[2].rank} {standings[2].team.name.replace("Nourish ", "")} ({standings[2].points} pts, {standings[2].nrrFormatted}) for the final playoff berth.
+              </p>
+            )}
+          </div>
         </div>
-        {standings[3] && (
-          <p className="mt-3 text-xs text-[#FAF7F0]/65">
-            Bubble watch: <strong className="text-[#FAF7F0]">{standings[3].team.name}</strong> ({standings[3].points} pts, {standings[3].nrrFormatted}) trails #{standings[2].rank} {standings[2].team.name.replace("Nourish ", "")} ({standings[2].points} pts, {standings[2].nrrFormatted}) for the final playoff berth.
-          </p>
-        )}
       </section>
 
       {/* NRR Audit Breakdown Cards */}

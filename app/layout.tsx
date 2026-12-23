@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import Image from "next/image";
 import { Hind_Siliguri, Montserrat, Oswald } from "next/font/google";
 import "./globals.css";
 import { SeasonProvider } from "@/components/SeasonProvider";
@@ -70,17 +71,27 @@ export default function RootLayout({
             <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-24 pt-5 sm:px-6 lg:pb-12 lg:pt-7">
               {children}
             </main>
-            <footer className="hidden border-t border-[#FAF7F0]/10 bg-[#081426]/65 py-5 lg:block">
-              <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 text-xs text-[#FAF7F0]/55">
-                <div className="flex items-center gap-2">
-                  <span className="font-display font-semibold uppercase tracking-wider text-[#D4A017]">
-                    NPL Season 4 (2026)
-                  </span>
-                  <span>•</span>
-                  <span className="font-bn">নারিশ প্রিমিয়ার লিগ</span>
+            <footer className="hidden border-t border-[#FAF7F0]/10 bg-[#081426]/85 py-5 lg:block">
+              <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 text-xs text-[#FAF7F0]/60">
+                <div className="flex items-center gap-3.5">
+                  <Image
+                    src="/images/nourish-logo.png"
+                    alt="Nourish — People Place Planet"
+                    width={120}
+                    height={34}
+                    className="h-7 w-auto object-contain opacity-95"
+                  />
+                  <span className="h-5 w-px bg-[#FAF7F0]/15" />
+                  <div className="flex items-center gap-2">
+                    <span className="font-display font-semibold uppercase tracking-wider text-[#D4A017]">
+                      NPL Season 4 (2026)
+                    </span>
+                    <span>•</span>
+                    <span className="font-bn">নারিশ প্রিমিয়ার লিগ</span>
+                  </div>
                 </div>
                 <div>
-                  Nourish Agro Limited Rangpur-3 • More than a game... it&apos;s a celebration!
+                  Nourish Poultry &amp; Hatchery Ltd. Rangpur-3 • More than a game... it&apos;s a celebration!
                 </div>
               </div>
             </footer>
