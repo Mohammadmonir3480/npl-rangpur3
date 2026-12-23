@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import {
   AlertTriangle,
   Award,
@@ -1013,7 +1014,31 @@ export default function AdminPage() {
         })}
       </div>
 
-      {activeTab === "scorer" && <LiveScorer />}
+      {activeTab === "scorer" && (
+        <div className="space-y-4">
+          <Link
+            href="/admin/live-scorer"
+            id="admin-open-pro-scorer-link"
+            className="glass-card-elevated flex flex-wrap items-center justify-between gap-3 rounded-2xl border-[#D4A017]/55 p-4 transition-colors hover:bg-[#D4A017]/12"
+          >
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#D4A017]">
+                Recommended • Sprint 2 Upgrade
+              </p>
+              <p className="font-display text-base font-bold uppercase text-[#FAF7F0]">
+                Open Pro Ball-by-Ball Live Scorer (/admin/live-scorer)
+              </p>
+              <p className="text-xs text-[#FAF7F0]/65">
+                Toss setup, Wicket modal, Fielding stats, Edit Previous Over, Shot Zones &amp; Real-Time /live Sync
+              </p>
+            </div>
+            <span className="rounded-xl bg-[#D4A017] px-3.5 py-2 font-display text-xs font-bold uppercase tracking-wider text-[#081426]">
+              Launch Console →
+            </span>
+          </Link>
+          <LiveScorer />
+        </div>
+      )}
 
       {activeTab === "edit" && (
         <form

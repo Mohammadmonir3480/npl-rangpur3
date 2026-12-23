@@ -22,6 +22,7 @@ export function AppHeader() {
 
   const navLinks = [
     { href: "/", label: t.nav.home },
+    { href: "/live", label: "Live" },
     { href: "/matches", label: t.nav.matches },
     { href: "/table", label: t.nav.table },
     { href: "/stats", label: t.nav.stats },

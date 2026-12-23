@@ -1,7 +1,14 @@
 export type MatchStage = "league" | "playoff" | "final";
 export type MatchStatus = "completed" | "live" | "upcoming" | "scheduled";
 
-import type { CentralPlayer } from "./cricket";
+import type {
+  BallEventRecord,
+  CentralPlayer,
+  FieldingCredit,
+  LiveMatchState,
+  MvpWeights,
+  PartnershipRecord,
+} from "./cricket";
 
 export interface LeagueInfo {
   id: string;
@@ -36,6 +43,7 @@ export interface SeasonMeta {
   topQualifiers: number;
   pointsSystem: PointsSystem;
   nrrRule: string;
+  mvpWeights?: MvpWeights;
 }
 
 export interface Player {
@@ -64,9 +72,12 @@ export interface BattingEntry {
   playerId?: string;
   name: string;
   runs: number;
+  balls?: number;
   notOut?: boolean;
   fours?: number;
+  sixes?: number;
   ones?: number;
+  reached50AtBall?: number;
   dismissal?: string;
   notes?: string;
 }
@@ -78,6 +89,8 @@ export interface BowlingEntry {
   maidens?: number;
   wickets: number;
   runs?: number;
+  wides?: number;
+  noBalls?: number;
   economy?: number;
 }
 
@@ -91,6 +104,9 @@ export interface Innings {
   extras?: number;
   batting: BattingEntry[];
   bowlingByOpponent: BowlingEntry[];
+  fieldingCredits?: FieldingCredit[];
+  partnerships?: PartnershipRecord[];
+  events?: BallEventRecord[];
   scorecardPartial?: boolean;
 }
 
@@ -132,6 +148,7 @@ export interface TournamentData {
   teams: Team[];
   players?: CentralPlayer[];
   matches: Match[];
+  liveMatches?: Record<string, LiveMatchState>;
 }
 
 export interface StandingRow {

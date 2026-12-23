@@ -249,14 +249,22 @@ export default function HomePage() {
       </section>
 
       {/* Quick Actions Strip */}
-      <section className="grid grid-cols-3 gap-2.5" aria-label="Quick actions">
+      <section className="grid grid-cols-2 gap-2.5 sm:grid-cols-4" aria-label="Quick actions">
         <Link
-          href="/admin"
+          href="/live"
+          id="home-quick-live"
+          className="glass-card flex items-center justify-center gap-2 rounded-xl border-[#C81D25]/45 bg-[#C81D25]/12 px-3 py-2.5 font-display text-xs font-bold uppercase tracking-[0.07em] text-[#FAF7F0] transition-colors hover:bg-[#C81D25]/25"
+        >
+          <span className="h-2 w-2 rounded-full bg-[#C81D25]" />
+          <span className="truncate">Live Center</span>
+        </Link>
+        <Link
+          href="/admin/live-scorer"
           id="home-quick-scorer"
           className="glass-card flex items-center justify-center gap-2 rounded-xl border-[#D4A017]/35 px-3 py-2.5 font-display text-xs font-bold uppercase tracking-[0.07em] text-[#F2C14E] transition-colors hover:bg-[#D4A017]/15"
         >
           <SlidersHorizontal className="h-4 w-4 shrink-0" />
-          <span className="truncate">{t.home.liveScorer}</span>
+          <span className="truncate">Pro Scorer</span>
         </Link>
         <Link
           href="/stats"
@@ -264,7 +272,7 @@ export default function HomePage() {
           className="glass-card flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 font-display text-xs font-bold uppercase tracking-[0.07em] text-[#FAF7F0]/90 transition-colors hover:border-[#D4A017]/40 hover:text-[#F2C14E]"
         >
           <BarChart3 className="h-4 w-4 shrink-0 text-[#D4A017]" />
-          <span className="truncate">{t.nav.stats}</span>
+          <span className="truncate">MVP &amp; Stats</span>
         </Link>
         <ShareButton
           title={`NPL ${data.season.label} Points Table`}

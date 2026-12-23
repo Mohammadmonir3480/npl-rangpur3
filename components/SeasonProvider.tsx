@@ -25,7 +25,13 @@ import {
   subscribeSeasonFromCloud,
 } from "@/lib/dataService";
 import { DICTIONARY, type Dictionary, type Lang } from "@/lib/i18n";
-import type { AdminRole, BackupSnapshot, CentralPlayer } from "@/types/cricket";
+import type {
+  AdminRole,
+  BackupSnapshot,
+  CentralPlayer,
+  LiveMatchState,
+  MvpWeights,
+} from "@/types/cricket";
 import type {
   Match,
   SeasonRegistryEntry,
@@ -50,7 +56,11 @@ interface SeasonContextValue {
   cloudSynced: boolean;
   cloudMessage: string | null;
   backups: BackupSnapshot[];
+  activeLiveMatch: LiveMatchState | null;
   updateMatch: (updatedMatch: Match, actorRole?: AdminRole | "system") => void;
+  saveLiveMatchState: (state: LiveMatchState) => void;
+  clearLiveMatchState: (matchId: string) => void;
+  updateMvpWeights: (weights: MvpWeights) => void;
   upsertCentralPlayer: (player: CentralPlayer, actorRole?: AdminRole | "system") => void;
   deleteCentralPlayer: (playerId: string, actorRole?: AdminRole | "system") => void;
   replaceSeasonData: (nextData: TournamentData, reason?: string, actorRole?: AdminRole | "system") => void;
@@ -329,12 +339,103 @@ export function SeasonProvider({ children }: { children: React.ReactNode }) {
     return res;
   }, [seasonId]);
 
+  const saveLiveMatchState = useCallback(
+    (state: LiveMatchState) => {
+      const base =
+        customDataMap[seasonId] ??
+        migrateTournamentToCentralPlayers(getTournamentData(seasonId));
+      const nextLive = { ...(base.liveMatches ?? {}), [state.matchId]: state };
+      const nextMatches = base.matches.map((m) =>
+        m.id === state.matchId && state.status === "live"
+          ? { ...m, status: "live" as const }
+          : m
+      );
+      const nextData: TournamentData = {
+        ...base,
+        matches: nextMatches,
+        liveMatches: nextLive,
+      };
+      setCustomDataMap((prev) => ({ ...prev, [seasonId]: nextData }));
+      try {
+        window.localStorage.setItem(
+          storageDataKey(seasonId),
+          JSON.stringify(nextData)
+        );
+      } catch {
+        // Ignore storage errors
+      }
+      if (cloudConfigured) {
+        void saveSeasonToCloud(seasonId, nextData).then((res) => {
+          if (res.ok) setCloudSynced(true);
+        });
+      }
+    },
+    [cloudConfigured, customDataMap, seasonId]
+  );
+
+  const clearLiveMatchState = useCallback(
+    (matchId: string) => {
+      const base =
+        customDataMap[seasonId] ??
+        migrateTournamentToCentralPlayers(getTournamentData(seasonId));
+      const nextLive = { ...(base.liveMatches ?? {}) };
+      delete nextLive[matchId];
+      const nextMatches = base.matches.map((m) =>
+        m.id === matchId && m.status === "live"
+          ? { ...m, status: "upcoming" as const }
+          : m
+      );
+      const nextData: TournamentData = {
+        ...base,
+        matches: nextMatches,
+        liveMatches: nextLive,
+      };
+      setCustomDataMap((prev) => ({ ...prev, [seasonId]: nextData }));
+      try {
+        window.localStorage.setItem(
+          storageDataKey(seasonId),
+          JSON.stringify(nextData)
+        );
+      } catch {
+        // Ignore storage errors
+      }
+      if (cloudConfigured) {
+        void saveSeasonToCloud(seasonId, nextData);
+      }
+    },
+    [cloudConfigured, customDataMap, seasonId]
+  );
+
+  const updateMvpWeights = useCallback(
+    (weights: MvpWeights) => {
+      const base =
+        customDataMap[seasonId] ??
+        migrateTournamentToCentralPlayers(getTournamentData(seasonId));
+      persistData(
+        seasonId,
+        {
+          ...base,
+          season: {
+            ...base.season,
+            mvpWeights: weights,
+          },
+        },
+        "Before updating MVP ranking weights",
+        "super_admin"
+      );
+    },
+    [customDataMap, persistData, seasonId]
+  );
+
   const value = useMemo<SeasonContextValue>(() => {
     const raw = customDataMap[seasonId] ?? getTournamentData(seasonId);
     const data = raw.players?.length
       ? raw
       : migrateTournamentToCentralPlayers(raw);
     const standings = computeStandings(data);
+    const activeLiveMatch =
+      Object.values(data.liveMatches ?? {}).find((lm) => lm.status === "live") ??
+      null;
     return {
       seasonId,
       setSeasonId,
@@ -349,7 +450,11 @@ export function SeasonProvider({ children }: { children: React.ReactNode }) {
       cloudSynced,
       cloudMessage,
       backups: backupsMap[seasonId] ?? [],
+      activeLiveMatch,
       updateMatch,
+      saveLiveMatchState,
+      clearLiveMatchState,
+      updateMvpWeights,
       upsertCentralPlayer,
       deleteCentralPlayer,
       replaceSeasonData,
@@ -361,6 +466,7 @@ export function SeasonProvider({ children }: { children: React.ReactNode }) {
     };
   }, [
     backupsMap,
+    clearLiveMatchState,
     cloudConfigured,
     cloudMessage,
     cloudSynced,
@@ -370,12 +476,14 @@ export function SeasonProvider({ children }: { children: React.ReactNode }) {
     resetSeasonData,
     replaceSeasonData,
     restoreSnapshot,
+    saveLiveMatchState,
     seasonId,
     seedCloudFromJson,
     setSeasonId,
     toggleLang,
     upcomingSeasonNotice,
     updateMatch,
+    updateMvpWeights,
     upsertCentralPlayer,
   ]);
 

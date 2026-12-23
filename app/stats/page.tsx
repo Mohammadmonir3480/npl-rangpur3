@@ -4,237 +4,229 @@ import { useMemo, useState } from "react";
 import {
   Award,
   Flame,
+  Hand,
   Info,
   Search,
-  Shield,
   Sparkles,
+  Star,
   Target,
   Trophy,
   X,
+  Zap,
 } from "lucide-react";
 import { useSeason } from "@/components/SeasonProvider";
-import { computeTournamentStats } from "@/lib/stats";
+import { computeAdvancedStats } from "@/lib/statsEngine";
 import { TeamBadge } from "@/components/TeamBadge";
 import { padMatchNumber } from "@/lib/format";
 
-type LeaderboardTab = "batting" | "bowling" | "motm";
+type StatsTab = "mvp" | "batting" | "bowling" | "fielding" | "motm";
 
 export default function StatsPage() {
-  const { data, t, lang } = useSeason();
-  const [activeTab, setActiveTab] = useState<LeaderboardTab>("batting");
+  const { data, activeLiveMatch, t, lang } = useSeason();
+  const [activeTab, setActiveTab] = useState<StatsTab>("mvp");
   const [teamFilter, setTeamFilter] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
+  const [includeLive, setIncludeLive] = useState<boolean>(false);
 
-  const stats = useMemo(() => computeTournamentStats(data), [data]);
-
-  const orangeCap = stats.topBatters[0];
-  const purpleCap = stats.topBowlers[0];
-
-  const normSearch = searchQuery.trim().toLowerCase();
-
-  const filteredBatters = useMemo(
-    () =>
-      stats.topBatters.filter((b) => {
-        if (teamFilter !== "all" && b.team.id !== teamFilter) return false;
-        if (
-          normSearch &&
-          !b.name.toLowerCase().includes(normSearch) &&
-          !b.team.name.toLowerCase().includes(normSearch)
-        ) {
-          return false;
-        }
-        return true;
-      }),
-    [stats.topBatters, teamFilter, normSearch]
+  const bundle = useMemo(
+    () => computeAdvancedStats(data, includeLive),
+    [data, includeLive]
   );
 
-  const filteredBowlers = useMemo(
-    () =>
-      stats.topBowlers.filter((bw) => {
-        if (teamFilter !== "all" && bw.team.id !== teamFilter) return false;
-        if (
-          normSearch &&
-          !bw.name.toLowerCase().includes(normSearch) &&
-          !bw.team.name.toLowerCase().includes(normSearch)
-        ) {
-          return false;
-        }
-        return true;
-      }),
-    [stats.topBowlers, teamFilter, normSearch]
+  const { awards, records, weights } = bundle;
+  const q = searchQuery.trim().toLowerCase();
+
+  const matchFilter = (teamId: string, name: string, teamName: string) => {
+    if (teamFilter !== "all" && teamId !== teamFilter) return false;
+    if (q && !name.toLowerCase().includes(q) && !teamName.toLowerCase().includes(q)) {
+      return false;
+    }
+    return true;
+  };
+
+  const filteredMvp = bundle.mvpTable.filter((r) =>
+    matchFilter(r.team.id, r.name, r.team.name)
+  );
+  const filteredBatters = bundle.batters.filter((b) =>
+    matchFilter(b.team.id, b.name, b.team.name)
+  );
+  const filteredBowlers = bundle.bowlers.filter((bw) =>
+    matchFilter(bw.team.id, bw.name, bw.team.name)
+  );
+  const filteredFielders = bundle.fielders.filter((f) =>
+    matchFilter(f.team.id, f.name, f.team.name)
+  );
+  const filteredMotm = bundle.motmLeaders.filter((m) =>
+    matchFilter(m.team.id, m.player, m.team.name)
   );
 
-  const filteredMotm = useMemo(
-    () =>
-      stats.motmLeaders.filter((m) => {
-        if (teamFilter !== "all" && m.team.id !== teamFilter) return false;
-        if (
-          normSearch &&
-          !m.player.toLowerCase().includes(normSearch) &&
-          !m.team.name.toLowerCase().includes(normSearch)
-        ) {
-          return false;
-        }
-        return true;
-      }),
-    [stats.motmLeaders, teamFilter, normSearch]
-  );
-
-  const leaderTabs: { id: LeaderboardTab; label: string; count: number; icon: typeof Flame }[] = [
-    {
-      id: "batting",
-      label: "All Batters — Total Runs",
-      count: stats.topBatters.length,
-      icon: Flame,
-    },
-    {
-      id: "bowling",
-      label: "All Bowlers — Total Wickets",
-      count: stats.topBowlers.length,
-      icon: Target,
-    },
-    {
-      id: "motm",
-      label: "Man of the Match",
-      count: stats.motmLeaders.length,
-      icon: Award,
-    },
+  const tabs: { id: StatsTab; label: string; count: number; icon: typeof Trophy }[] = [
+    { id: "mvp", label: "NPL MVP", count: bundle.mvpTable.length, icon: Star },
+    { id: "batting", label: "Batters", count: bundle.batters.length, icon: Flame },
+    { id: "bowling", label: "Bowlers", count: bundle.bowlers.length, icon: Target },
+    { id: "fielding", label: "Fielding", count: bundle.fielders.length, icon: Hand },
+    { id: "motm", label: "Man of the Match", count: bundle.motmLeaders.length, icon: Award },
   ];
-
-  const { records } = stats;
 
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div>
-        <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#D4A017]">
-          {data.season.label} • {t.stats.eyebrow}
-        </p>
-        <h2
-          className={`font-bold uppercase tracking-wide text-[#FAF7F0] ${
-            lang === "bn"
-              ? "font-bn text-2xl sm:text-3xl"
-              : "font-display text-2xl sm:text-3xl"
-          }`}
-        >
-          {t.stats.title}
-        </h2>
-        <p className="text-xs text-[#FAF7F0]/65">
-          Every player&apos;s cumulative Total Runs &amp; Total Wickets across all completed matches
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#D4A017]">
+            {data.season.label} • Sprint 2 Analytics
+          </p>
+          <h2
+            className={`font-bold uppercase tracking-wide text-[#FAF7F0] ${
+              lang === "bn"
+                ? "font-bn text-2xl sm:text-3xl"
+                : "font-display text-2xl sm:text-3xl"
+            }`}
+          >
+            {t.stats.title} &amp; MVP
+          </h2>
+          <p className="text-xs text-[#FAF7F0]/65">
+            Formula: {weights.runPts}/run + {weights.wicketPts}/wkt + {weights.fieldingPts}/catch-RO-stumping + {weights.motmBonus}/Man of the Match
+          </p>
+        </div>
+
+        {activeLiveMatch && (
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#C81D25]/50 bg-[#C81D25]/15 px-3 py-1.5 text-[11px] font-bold text-[#FAF7F0]">
+            <input
+              type="checkbox"
+              checked={includeLive}
+              onChange={(e) => setIncludeLive(e.target.checked)}
+              className="accent-[#D4A017]"
+            />
+            Include Live Match
+          </label>
+        )}
       </div>
 
-      {/* Orange Cap & Purple Cap Spotlight Cards */}
-      {(orangeCap || purpleCap) && (
-        <div className="grid gap-3.5 sm:grid-cols-2">
-          {orangeCap && (
-            <div className="glass-card-elevated relative overflow-hidden rounded-2xl border-[#F57C00]/45 p-4 sm:p-5">
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <div className="inline-flex items-center gap-1.5 rounded-full bg-[#F57C00]/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.1em] text-[#FFB74D]">
-                    <Flame className="h-3.5 w-3.5" />
-                    Orange Cap • Top Scorer
-                  </div>
-                  <div className="mt-2 flex items-center gap-2.5">
-                    <TeamBadge team={orangeCap.team} size="md" />
-                    <div className="min-w-0">
-                      <p className="font-display text-xl font-extrabold leading-tight text-[#FAF7F0]">
-                        {orangeCap.name}
-                      </p>
-                      <p className="text-[11px] leading-snug text-[#FAF7F0]/65">
-                        {orangeCap.team.name}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-                <div className="shrink-0 text-right">
-                  <p className="font-display text-4xl font-bold leading-none tabular-nums text-[#F2C14E]">
-                    {orangeCap.runs}
-                  </p>
-                  <p className="mt-1 text-[10px] font-semibold uppercase tracking-wider text-[#FAF7F0]/60">
-                    Runs • {orangeCap.innings} inn
-                  </p>
-                  <p className="text-[10px] text-[#FAF7F0]/50">
-                    HS {orangeCap.highestScore}
-                    {orangeCap.highestNotOut ? "*" : ""}
-                  </p>
-                </div>
+      {/* 5 Award Spotlights */}
+      <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5" aria-label="Tournament Awards">
+        {awards.playerOfTournament && (
+          <div className="glass-card-elevated rounded-2xl border-[#D4A017]/60 p-3.5 sm:col-span-2 lg:col-span-1">
+            <p className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#F2C14E]">
+              <Trophy className="h-3.5 w-3.5" /> Player of Tournament
+            </p>
+            <div className="mt-2 flex items-center gap-2.5">
+              <TeamBadge team={awards.playerOfTournament.team} size="sm" />
+              <div className="min-w-0">
+                <p className="truncate bg-gradient-to-r from-[#FFD700] via-[#FF7A00] to-[#00E5FF] bg-clip-text font-display text-base font-extrabold text-transparent">
+                  {awards.playerOfTournament.name}
+                </p>
+                <p className="text-[11px] font-bold text-[#F2C14E]">
+                  {awards.playerOfTournament.totalMvpPts} MVP Pts
+                </p>
               </div>
             </div>
-          )}
+          </div>
+        )}
 
-          {purpleCap && (
-            <div className="glass-card-elevated relative overflow-hidden rounded-2xl border-[#4ADE80]/35 p-4 sm:p-5">
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <div className="inline-flex items-center gap-1.5 rounded-full bg-[#1E6B3A]/40 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.1em] text-[#4ADE80]">
-                    <Target className="h-3.5 w-3.5" />
-                    Purple Cap • Top Wicket Taker
-                  </div>
-                  <div className="mt-2 flex items-center gap-2.5">
-                    <TeamBadge team={purpleCap.team} size="md" />
-                    <div className="min-w-0">
-                      <p className="font-display text-xl font-extrabold leading-tight text-[#FAF7F0]">
-                        {purpleCap.name}
-                      </p>
-                      <p className="text-[11px] leading-snug text-[#FAF7F0]/65">
-                        {purpleCap.team.name}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-                <div className="shrink-0 text-right">
-                  <p className="font-display text-4xl font-bold leading-none tabular-nums text-[#4ADE80]">
-                    {purpleCap.wickets}
-                  </p>
-                  <p className="mt-1 text-[10px] font-semibold uppercase tracking-wider text-[#FAF7F0]/60">
-                    Wkts • {purpleCap.innings} inn
-                  </p>
-                  <p className="text-[10px] text-[#FAF7F0]/50">
-                    Best{" "}
-                    {purpleCap.bestRuns !== undefined
-                      ? `${purpleCap.bestWickets}/${purpleCap.bestRuns}`
-                      : purpleCap.bestWickets}
-                  </p>
-                </div>
+        {awards.orangeCap && (
+          <div className="glass-card rounded-2xl border-[#F57C00]/45 p-3.5">
+            <p className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#FFB74D]">
+              <Flame className="h-3.5 w-3.5" /> Orange Cap
+            </p>
+            <div className="mt-2 flex items-center gap-2.5">
+              <TeamBadge team={awards.orangeCap.team} size="sm" />
+              <div className="min-w-0">
+                <p className="truncate font-display text-base font-bold text-[#FAF7F0]">
+                  {awards.orangeCap.name}
+                </p>
+                <p className="text-[11px] font-bold text-[#FFB74D]">
+                  {awards.orangeCap.runs} Runs
+                </p>
               </div>
             </div>
+          </div>
+        )}
+
+        {awards.purpleCap && (
+          <div className="glass-card rounded-2xl border-[#4ADE80]/40 p-3.5">
+            <p className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#4ADE80]">
+              <Target className="h-3.5 w-3.5" /> Purple Cap
+            </p>
+            <div className="mt-2 flex items-center gap-2.5">
+              <TeamBadge team={awards.purpleCap.team} size="sm" />
+              <div className="min-w-0">
+                <p className="truncate font-display text-base font-bold text-[#FAF7F0]">
+                  {awards.purpleCap.name}
+                </p>
+                <p className="text-[11px] font-bold text-[#4ADE80]">
+                  {awards.purpleCap.wickets} Wickets
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {awards.bestAllRounder && (
+          <div className="glass-card rounded-2xl border-[#38BDF8]/35 p-3.5">
+            <p className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#38BDF8]">
+              <Zap className="h-3.5 w-3.5" /> Best All-Rounder
+            </p>
+            <div className="mt-2 flex items-center gap-2.5">
+              <TeamBadge team={awards.bestAllRounder.team} size="sm" />
+              <div className="min-w-0">
+                <p className="truncate font-display text-base font-bold text-[#FAF7F0]">
+                  {awards.bestAllRounder.name}
+                </p>
+                <p className="text-[11px] font-bold text-[#38BDF8]">
+                  {awards.bestAllRounder.runs}R • {awards.bestAllRounder.wickets}W
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        <div className="glass-card rounded-2xl border-[#FAF7F0]/15 p-3.5">
+          <p className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#D4A017]">
+            <Hand className="h-3.5 w-3.5" /> Best Fielder
+          </p>
+          {awards.bestFielder ? (
+            <div className="mt-2 flex items-center gap-2.5">
+              <TeamBadge team={awards.bestFielder.team} size="sm" />
+              <div className="min-w-0">
+                <p className="truncate font-display text-base font-bold text-[#FAF7F0]">
+                  {awards.bestFielder.name}
+                </p>
+                <p className="text-[11px] font-bold text-[#D4A017]">
+                  {awards.bestFielder.totalDismissals} Dismissals
+                </p>
+              </div>
+            </div>
+          ) : (
+            <p className="mt-2 text-[11px] text-[#FAF7F0]/55">
+              Tracked live via Pro Scorer
+            </p>
           )}
         </div>
-      )}
+      </section>
 
-      {/* Category Tabs */}
-      <div
-        className="glass-card grid grid-cols-1 gap-1.5 rounded-2xl p-1.5 sm:grid-cols-3"
-        role="tablist"
-        aria-label="Leaderboard categories"
-      >
-        {leaderTabs.map((tab) => {
+      {/* Tabs */}
+      <div className="glass-card flex gap-1 overflow-x-auto rounded-2xl p-1.5 no-scrollbar">
+        {tabs.map((tab) => {
           const active = activeTab === tab.id;
           const Icon = tab.icon;
           return (
             <button
               key={tab.id}
               type="button"
-              role="tab"
-              aria-selected={active}
               id={`stats-tab-${tab.id}`}
               onClick={() => setActiveTab(tab.id)}
-              className={`flex cursor-pointer items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-center transition-all ${
+              className={`flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 font-display text-xs font-bold uppercase tracking-[0.06em] transition-all sm:flex-1 ${
                 active
                   ? "bg-[#D4A017] text-[#081426] shadow-md"
-                  : "text-[#FAF7F0]/75 hover:bg-[#FAF7F0]/5 hover:text-[#FAF7F0]"
+                  : "text-[#FAF7F0]/75 hover:text-[#FAF7F0]"
               }`}
             >
-              <Icon className="h-4 w-4 shrink-0" />
-              <span className="font-display text-xs font-bold uppercase tracking-[0.06em]">
-                {tab.label}
-              </span>
+              <Icon className="h-3.5 w-3.5 shrink-0" />
+              <span className="whitespace-nowrap">{tab.label}</span>
               <span
-                className={`rounded-md px-1.5 py-0.5 text-[10px] font-bold tabular-nums ${
-                  active
-                    ? "bg-[#081426]/20 text-[#081426]"
-                    : "bg-[#FAF7F0]/10 text-[#FAF7F0]/70"
+                className={`rounded px-1.5 py-0.5 text-[10px] tabular-nums ${
+                  active ? "bg-[#081426]/20" : "bg-[#FAF7F0]/10"
                 }`}
               >
                 {tab.count}
@@ -244,41 +236,34 @@ export default function StatsPage() {
         })}
       </div>
 
-      {/* Team Filter Chips + Search Bar */}
+      {/* Team Filter & Search */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
           <button
             type="button"
             onClick={() => setTeamFilter("all")}
-            className={`shrink-0 cursor-pointer rounded-full border px-3 py-1.5 font-display text-xs font-bold uppercase tracking-wider transition-colors ${
+            className={`shrink-0 cursor-pointer rounded-full border px-3 py-1.5 font-display text-xs font-bold uppercase ${
               teamFilter === "all"
                 ? "border-[#D4A017] bg-[#D4A017]/20 text-[#F2C14E]"
-                : "border-[#FAF7F0]/15 bg-[#081426]/65 text-[#FAF7F0]/70 hover:text-[#FAF7F0]"
+                : "border-[#FAF7F0]/15 bg-[#081426]/65 text-[#FAF7F0]/70"
             }`}
           >
-            {t.stats.allTeams}
+            All Teams
           </button>
-          {data.teams.map((team) => {
-            const active = teamFilter === team.id;
-            return (
-              <button
-                key={team.id}
-                type="button"
-                onClick={() => setTeamFilter(team.id)}
-                className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 font-display text-xs font-bold uppercase tracking-wider transition-colors ${
-                  active
-                    ? "border-[#D4A017] bg-[#D4A017]/20 text-[#F2C14E]"
-                    : "border-[#FAF7F0]/15 bg-[#081426]/65 text-[#FAF7F0]/70 hover:text-[#FAF7F0]"
-                }`}
-              >
-                <span
-                  className="h-2.5 w-2.5 rounded-full"
-                  style={{ backgroundColor: team.colors.primary }}
-                />
-                {team.name.replace("Nourish ", "")}
-              </button>
-            );
-          })}
+          {data.teams.map((tm) => (
+            <button
+              key={tm.id}
+              type="button"
+              onClick={() => setTeamFilter(tm.id)}
+              className={`shrink-0 cursor-pointer rounded-full border px-3 py-1.5 font-display text-xs font-bold uppercase ${
+                teamFilter === tm.id
+                  ? "border-[#D4A017] bg-[#D4A017]/20 text-[#F2C14E]"
+                  : "border-[#FAF7F0]/15 bg-[#081426]/65 text-[#FAF7F0]/70"
+              }`}
+            >
+              {tm.name.replace("Nourish ", "")}
+            </button>
+          ))}
         </div>
 
         <div className="relative w-full sm:w-64">
@@ -295,7 +280,7 @@ export default function StatsPage() {
             <button
               type="button"
               onClick={() => setSearchQuery("")}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#FAF7F0]/50 hover:text-[#FAF7F0]"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#FAF7F0]/50"
               aria-label="Clear search"
             >
               <X className="h-3.5 w-3.5" />
@@ -304,388 +289,286 @@ export default function StatsPage() {
         </div>
       </div>
 
-      {/* Complete Player Stats Table */}
+      {/* Main Leaderboard Table */}
       <section className="glass-card overflow-hidden rounded-2xl">
-        {activeTab === "batting" && (
-          <div>
-            <div className="flex items-center justify-between border-b border-[#FAF7F0]/10 bg-[#081426]/65 px-4 py-3 sm:px-5">
-              <div className="flex items-center gap-2">
-                <Flame className="h-4 w-4 text-[#F57C00]" />
-                <h3 className="font-display text-sm font-bold uppercase tracking-[0.09em] text-[#FAF7F0]">
-                  All Batters — Total Runs ({filteredBatters.length})
-                </h3>
-              </div>
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-[#FAF7F0]/55">
-                Swipe table on mobile
-              </span>
-            </div>
+        {activeTab === "mvp" && (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[680px] border-collapse text-left text-xs">
+              <thead>
+                <tr className="border-b border-[#FAF7F0]/10 bg-[#081426]/65 font-display text-[11px] uppercase tracking-wider text-[#FAF7F0]/60">
+                  <th className="w-10 py-3 pl-4 text-center">#</th>
+                  <th className="py-3 pr-3">Player</th>
+                  <th className="py-3 pr-3">Team</th>
+                  <th className="py-3 text-center">Batting Pts</th>
+                  <th className="py-3 text-center">Bowling Pts</th>
+                  <th className="py-3 text-center">Fielding Pts</th>
+                  <th className="py-3 text-center">Man of the Match Bonus</th>
+                  <th className="py-3 pr-5 text-right text-[#F2C14E]">Total MVP</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#FAF7F0]/8">
+                {filteredMvp.map((row, idx) => (
+                  <tr key={row.playerId} className={idx === 0 && !q && teamFilter === "all" ? "bg-[#D4A017]/10" : "hover:bg-[#FAF7F0]/[0.03]"}>
+                    <td className="py-3 pl-4 text-center font-display font-bold text-[#F2C14E]">{row.rank}</td>
+                    <td className="whitespace-nowrap py-3 pr-3 font-bold text-sm text-[#FAF7F0]">
+                      <div className="flex items-center gap-2">
+                        <TeamBadge team={row.team} size="xs" />
+                        <span>{row.name}</span>
+                      </div>
+                    </td>
+                    <td className="whitespace-nowrap py-3 pr-3 text-[#FAF7F0]/70">{row.team.name}</td>
+                    <td className="py-3 text-center font-display tabular-nums text-[#FAF7F0]/85">{row.battingPts}</td>
+                    <td className="py-3 text-center font-display tabular-nums text-[#4ADE80]">{row.bowlingPts}</td>
+                    <td className="py-3 text-center font-display tabular-nums text-[#38BDF8]">{row.fieldingPts}</td>
+                    <td className="py-3 text-center font-display tabular-nums text-[#FFB74D]">{row.motmBonus}</td>
+                    <td className="py-3 pr-5 text-right font-display text-lg font-bold tabular-nums text-[#F2C14E]">{row.totalMvpPts}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
 
-            {filteredBatters.length > 0 ? (
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[600px] border-collapse text-left">
-                  <thead>
-                    <tr className="border-b border-[#FAF7F0]/10 bg-[#081426]/50 font-display text-[11px] uppercase tracking-[0.08em] text-[#FAF7F0]/60">
-                      <th className="w-10 py-2.5 pl-4 text-center">#</th>
-                      <th className="py-2.5 pr-3">Player</th>
-                      <th className="py-2.5 pr-3">Team</th>
-                      <th className="py-2.5 text-center">Inn</th>
-                      <th className="py-2.5 text-center">NO</th>
-                      <th className="py-2.5 text-center">4s</th>
-                      <th className="py-2.5 text-center">HS</th>
-                      <th className="py-2.5 pr-5 text-right text-[#F2C14E]">
-                        Total Runs
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#FAF7F0]/8 text-sm">
-                    {filteredBatters.map((batter, idx) => {
-                      const isLeader =
-                        idx === 0 && teamFilter === "all" && !normSearch;
-                      return (
-                        <tr
-                          key={batter.key}
-                          className={
-                            isLeader
-                              ? "bg-[#D4A017]/10"
-                              : "hover:bg-[#FAF7F0]/[0.03]"
-                          }
-                        >
-                          <td className="py-3 pl-4 text-center">
-                            <span
-                              className={`inline-flex h-6 w-6 items-center justify-center rounded font-display text-xs font-bold tabular-nums ${
-                                isLeader
-                                  ? "bg-[#D4A017] text-[#081426]"
-                                  : "bg-[#FAF7F0]/10 text-[#FAF7F0]/75"
-                              }`}
-                            >
-                              {idx + 1}
-                            </span>
-                          </td>
-                          <td className="whitespace-nowrap py-3 pr-3 font-bold text-[#FAF7F0]">
-                            <div className="flex items-center gap-2">
-                              <TeamBadge team={batter.team} size="xs" />
-                              <span>{batter.name}</span>
-                            </div>
-                          </td>
-                          <td className="whitespace-nowrap py-3 pr-3 text-xs text-[#FAF7F0]/70">
-                            {batter.team.name}
-                          </td>
-                          <td className="py-3 text-center font-display text-xs tabular-nums text-[#FAF7F0]/80">
-                            {batter.innings}
-                          </td>
-                          <td className="py-3 text-center font-display text-xs tabular-nums text-[#FAF7F0]/70">
-                            {batter.notOuts}
-                          </td>
-                          <td className="py-3 text-center font-display text-xs tabular-nums text-[#FAF7F0]/80">
-                            {batter.fours}
-                          </td>
-                          <td className="py-3 text-center font-display text-xs font-semibold tabular-nums text-[#FAF7F0]">
-                            {batter.highestScore}
-                            {batter.highestNotOut ? "*" : ""}
-                          </td>
-                          <td className="py-3 pr-5 text-right font-display text-lg font-bold tabular-nums text-[#F2C14E]">
-                            {batter.runs}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            ) : (
-              <p className="px-4 py-6 text-center text-xs text-[#FAF7F0]/55">
-                No matching batting entries found.
-              </p>
-            )}
+        {activeTab === "batting" && (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[760px] border-collapse text-left text-xs">
+              <thead>
+                <tr className="border-b border-[#FAF7F0]/10 bg-[#081426]/65 font-display text-[11px] uppercase tracking-wider text-[#FAF7F0]/60">
+                  <th className="w-10 py-3 pl-4 text-center">#</th>
+                  <th className="py-3 pr-3">Player</th>
+                  <th className="py-3 text-center">M</th>
+                  <th className="py-3 text-center">Inn</th>
+                  <th className="py-3 text-center">NO</th>
+                  <th className="py-3 text-center text-[#F2C14E]">Runs</th>
+                  <th className="py-3 text-center">HS</th>
+                  <th className="py-3 text-center">Avg</th>
+                  <th className="py-3 text-center">SR</th>
+                  <th className="py-3 text-center">4s</th>
+                  <th className="py-3 text-center">6s</th>
+                  <th className="py-3 pr-5 text-center">50s</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#FAF7F0]/8">
+                {filteredBatters.map((b, idx) => (
+                  <tr key={b.playerId} className={idx === 0 && !q && teamFilter === "all" ? "bg-[#F57C00]/10" : "hover:bg-[#FAF7F0]/[0.03]"}>
+                    <td className="py-3 pl-4 text-center font-display font-bold">{idx + 1}</td>
+                    <td className="whitespace-nowrap py-3 pr-3">
+                      <div className="flex items-center gap-2">
+                        <TeamBadge team={b.team} size="xs" />
+                        <div>
+                          <p className="font-bold text-sm text-[#FAF7F0]">{b.name}</p>
+                          <p className="text-[10px] text-[#FAF7F0]/55">{b.team.name}</p>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="py-3 text-center font-display tabular-nums">{b.matches}</td>
+                    <td className="py-3 text-center font-display tabular-nums">{b.innings}</td>
+                    <td className="py-3 text-center font-display tabular-nums">{b.notOuts}</td>
+                    <td className="py-3 text-center font-display text-base font-bold tabular-nums text-[#F2C14E]">{b.runs}</td>
+                    <td className="py-3 text-center font-display font-semibold tabular-nums">{b.highestScore}{b.highestNotOut ? "*" : ""}</td>
+                    <td className="py-3 text-center font-display tabular-nums">{b.average !== null ? b.average.toFixed(2) : "—"}</td>
+                    <td className="py-3 text-center font-display tabular-nums">{b.strikeRate !== null ? b.strikeRate.toFixed(1) : "—"}</td>
+                    <td className="py-3 text-center font-display tabular-nums">{b.fours}</td>
+                    <td className="py-3 text-center font-display tabular-nums">{b.sixes}</td>
+                    <td className="py-3 pr-5 text-center font-display tabular-nums">{b.fifties}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         )}
 
         {activeTab === "bowling" && (
-          <div>
-            <div className="flex items-center justify-between border-b border-[#FAF7F0]/10 bg-[#081426]/65 px-4 py-3 sm:px-5">
-              <div className="flex items-center gap-2">
-                <Target className="h-4 w-4 text-[#4ADE80]" />
-                <h3 className="font-display text-sm font-bold uppercase tracking-[0.09em] text-[#FAF7F0]">
-                  All Bowlers — Total Wickets ({filteredBowlers.length})
-                </h3>
-              </div>
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-[#FAF7F0]/55">
-                Swipe table on mobile
-              </span>
-            </div>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[760px] border-collapse text-left text-xs">
+              <thead>
+                <tr className="border-b border-[#FAF7F0]/10 bg-[#081426]/65 font-display text-[11px] uppercase tracking-wider text-[#FAF7F0]/60">
+                  <th className="w-10 py-3 pl-4 text-center">#</th>
+                  <th className="py-3 pr-3">Player</th>
+                  <th className="py-3 text-center">M</th>
+                  <th className="py-3 text-center">Inn</th>
+                  <th className="py-3 text-center">Overs</th>
+                  <th className="py-3 text-center">M</th>
+                  <th className="py-3 text-center">Runs</th>
+                  <th className="py-3 text-center text-[#4ADE80]">Wkts</th>
+                  <th className="py-3 text-center">Best</th>
+                  <th className="py-3 text-center">Econ</th>
+                  <th className="py-3 pr-5 text-center">Avg</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#FAF7F0]/8">
+                {filteredBowlers.map((bw, idx) => (
+                  <tr key={bw.playerId} className={idx === 0 && !q && teamFilter === "all" ? "bg-[#1E6B3A]/18" : "hover:bg-[#FAF7F0]/[0.03]"}>
+                    <td className="py-3 pl-4 text-center font-display font-bold">{idx + 1}</td>
+                    <td className="whitespace-nowrap py-3 pr-3">
+                      <div className="flex items-center gap-2">
+                        <TeamBadge team={bw.team} size="xs" />
+                        <div>
+                          <p className="font-bold text-sm text-[#FAF7F0]">{bw.name}</p>
+                          <p className="text-[10px] text-[#FAF7F0]/55">{bw.team.name}</p>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="py-3 text-center font-display tabular-nums">{bw.matches}</td>
+                    <td className="py-3 text-center font-display tabular-nums">{bw.innings}</td>
+                    <td className="py-3 text-center font-display tabular-nums">{bw.hasOversData ? bw.oversBowled : "—"}</td>
+                    <td className="py-3 text-center font-display tabular-nums">{bw.maidens}</td>
+                    <td className="py-3 text-center font-display tabular-nums">{bw.hasRunsData ? bw.runsConceded : "—"}</td>
+                    <td className="py-3 text-center font-display text-base font-bold tabular-nums text-[#4ADE80]">{bw.wickets}</td>
+                    <td className="py-3 text-center font-display font-semibold tabular-nums">
+                      {bw.bestRuns !== undefined ? `${bw.bestWickets}/${bw.bestRuns}` : `${bw.bestWickets} wkt`}
+                    </td>
+                    <td className="py-3 text-center font-display tabular-nums">{bw.economy !== null ? bw.economy.toFixed(2) : "—"}</td>
+                    <td className="py-3 pr-5 text-center font-display tabular-nums">{bw.average !== null ? bw.average.toFixed(2) : "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
 
-            {filteredBowlers.length > 0 ? (
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[680px] border-collapse text-left">
-                  <thead>
-                    <tr className="border-b border-[#FAF7F0]/10 bg-[#081426]/50 font-display text-[11px] uppercase tracking-[0.08em] text-[#FAF7F0]/60">
-                      <th className="w-10 py-2.5 pl-4 text-center">#</th>
-                      <th className="py-2.5 pr-3">Player</th>
-                      <th className="py-2.5 pr-3">Team</th>
-                      <th className="py-2.5 text-center">Inn</th>
-                      <th className="py-2.5 text-center">Overs</th>
-                      <th className="py-2.5 text-center">M</th>
-                      <th className="py-2.5 text-center">Runs</th>
-                      <th className="py-2.5 text-center">Econ</th>
-                      <th className="py-2.5 text-center">Best</th>
-                      <th className="py-2.5 pr-5 text-right text-[#4ADE80]">
-                        Total Wkts
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#FAF7F0]/8 text-sm">
-                    {filteredBowlers.map((bowler, idx) => {
-                      const isLeader =
-                        idx === 0 && teamFilter === "all" && !normSearch;
-                      return (
-                        <tr
-                          key={bowler.key}
-                          className={
-                            isLeader
-                              ? "bg-[#1E6B3A]/18"
-                              : "hover:bg-[#FAF7F0]/[0.03]"
-                          }
-                        >
-                          <td className="py-3 pl-4 text-center">
-                            <span
-                              className={`inline-flex h-6 w-6 items-center justify-center rounded font-display text-xs font-bold tabular-nums ${
-                                isLeader
-                                  ? "bg-[#D4A017] text-[#081426]"
-                                  : "bg-[#FAF7F0]/10 text-[#FAF7F0]/75"
-                              }`}
-                            >
-                              {idx + 1}
-                            </span>
-                          </td>
-                          <td className="whitespace-nowrap py-3 pr-3 font-bold text-[#FAF7F0]">
-                            <div className="flex items-center gap-2">
-                              <TeamBadge team={bowler.team} size="xs" />
-                              <span>{bowler.name}</span>
-                            </div>
-                          </td>
-                          <td className="whitespace-nowrap py-3 pr-3 text-xs text-[#FAF7F0]/70">
-                            {bowler.team.name}
-                          </td>
-                          <td className="py-3 text-center font-display text-xs tabular-nums text-[#FAF7F0]/80">
-                            {bowler.innings}
-                          </td>
-                          <td className="py-3 text-center font-display text-xs tabular-nums text-[#FAF7F0]/75">
-                            {bowler.hasOversData ? bowler.oversBowled : "—"}
-                          </td>
-                          <td className="py-3 text-center font-display text-xs tabular-nums text-[#FAF7F0]/75">
-                            {bowler.maidens}
-                          </td>
-                          <td className="py-3 text-center font-display text-xs tabular-nums text-[#FAF7F0]/75">
-                            {bowler.hasRunsData ? bowler.runsConceded : "—"}
-                          </td>
-                          <td className="py-3 text-center font-display text-xs tabular-nums text-[#FAF7F0]/75">
-                            {bowler.economy !== null
-                              ? bowler.economy.toFixed(2)
-                              : "—"}
-                          </td>
-                          <td className="py-3 text-center font-display text-xs font-semibold tabular-nums text-[#FAF7F0]">
-                            {bowler.bestRuns !== undefined
-                              ? `${bowler.bestWickets}/${bowler.bestRuns}`
-                              : `${bowler.bestWickets} wkt`}
-                          </td>
-                          <td className="py-3 pr-5 text-right font-display text-lg font-bold tabular-nums text-[#4ADE80]">
-                            {bowler.wickets}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
+        {activeTab === "fielding" && (
+          <div className="p-4">
+            {filteredFielders.length > 0 ? (
+              <div className="divide-y divide-[#FAF7F0]/8">
+                {filteredFielders.map((f, idx) => (
+                  <div key={f.playerId} className="flex items-center justify-between py-2.5 text-sm">
+                    <div className="flex items-center gap-2.5">
+                      <span className="w-6 font-display text-xs font-bold text-[#D4A017]">{idx + 1}</span>
+                      <TeamBadge team={f.team} size="xs" />
+                      <div>
+                        <p className="font-bold text-[#FAF7F0]">{f.name}</p>
+                        <p className="text-[11px] text-[#FAF7F0]/55">
+                          C: {f.catches} • RO: {f.runOuts} • ST: {f.stumpings}
+                        </p>
+                      </div>
+                    </div>
+                    <span className="font-display text-lg font-bold text-[#38BDF8]">{f.totalDismissals}</span>
+                  </div>
+                ))}
               </div>
             ) : (
-              <p className="px-4 py-6 text-center text-xs text-[#FAF7F0]/55">
-                No matching bowling entries found.
+              <p className="py-6 text-center text-xs text-[#FAF7F0]/55">
+                Fielding catches, run-outs, and stumpings record automatically when scored via the Pro Live Scorer (/admin/live-scorer).
               </p>
             )}
           </div>
         )}
 
         {activeTab === "motm" && (
-          <div>
-            <div className="flex items-center justify-between border-b border-[#FAF7F0]/10 bg-[#081426]/65 px-4 py-3 sm:px-5">
-              <div className="flex items-center gap-2">
-                <Award className="h-4 w-4 text-[#F2C14E]" />
-                <h3 className="font-display text-sm font-bold uppercase tracking-[0.09em] text-[#FAF7F0]">
-                  Man of the Match Winners
-                </h3>
+          <div className="divide-y divide-[#FAF7F0]/8">
+            {filteredMotm.map((leader, idx) => (
+              <div key={leader.playerId} className="flex items-center justify-between gap-3 px-4 py-3.5 sm:px-5">
+                <div className="flex min-w-0 items-center gap-3">
+                  <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded bg-[#D4A017]/20 font-display text-xs font-bold text-[#F2C14E]">
+                    {idx + 1}
+                  </span>
+                  <TeamBadge team={leader.team} size="sm" />
+                  <div className="min-w-0">
+                    <p className="truncate text-sm">
+                      <span className="bg-gradient-to-r from-[#FFD700] via-[#FF7A00] to-[#00E5FF] bg-clip-text font-extrabold text-transparent drop-shadow-[0_1px_5px_rgba(255,180,0,0.22)]">
+                        {leader.player}
+                      </span>
+                      <span className="ml-2 text-[11px] text-[#FAF7F0]/60">{leader.team.name}</span>
+                    </p>
+                    <p className="truncate text-[11px] text-[#FAF7F0]/65">
+                      {leader.performances.join(" • ")}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex shrink-0 items-center gap-1 rounded-lg border border-[#D4A017]/40 bg-[#D4A017]/15 px-2.5 py-1">
+                  <Trophy className="h-3.5 w-3.5 text-[#F2C14E]" />
+                  <span className="font-display text-base font-bold text-[#F2C14E]">{leader.awards}</span>
+                </div>
               </div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#FAF7F0]/55">
-                {t.stats.awards}
-              </span>
-            </div>
-
-            {filteredMotm.length > 0 ? (
-              <div className="divide-y divide-[#FAF7F0]/8">
-                {filteredMotm.map((leader, idx) => {
-                  const isLeader =
-                    idx === 0 && teamFilter === "all" && !normSearch;
-                  return (
-                    <div
-                      key={leader.key}
-                      className={`flex items-center justify-between gap-3 px-4 py-3.5 sm:px-5 ${
-                        isLeader
-                          ? "bg-[#D4A017]/10"
-                          : "hover:bg-[#FAF7F0]/[0.03]"
-                      }`}
-                    >
-                      <div className="flex min-w-0 items-center gap-3">
-                        <span
-                          className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded font-display text-xs font-bold tabular-nums ${
-                            isLeader
-                              ? "bg-[#D4A017] text-[#081426]"
-                              : "bg-[#FAF7F0]/10 text-[#FAF7F0]/75"
-                          }`}
-                        >
-                          {idx + 1}
-                        </span>
-                        <TeamBadge team={leader.team} size="sm" />
-                        <div className="min-w-0">
-                          <p className="truncate text-sm">
-                            <span className="bg-gradient-to-r from-[#FFD700] via-[#FF7A00] to-[#00E5FF] bg-clip-text font-extrabold text-transparent drop-shadow-[0_1px_5px_rgba(255,180,0,0.22)]">
-                              {leader.player}
-                            </span>
-                            <span className="ml-2 text-[11px] font-medium text-[#FAF7F0]/60">
-                              {leader.team.name}
-                            </span>
-                          </p>
-                          <p className="truncate text-[11px] text-[#FAF7F0]/65">
-                            {leader.performances.join(" • ")}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="flex shrink-0 items-center gap-1 rounded-lg border border-[#D4A017]/40 bg-[#D4A017]/15 px-2.5 py-1">
-                        <Trophy className="h-3.5 w-3.5 text-[#F2C14E]" />
-                        <span className="font-display text-base font-bold tabular-nums text-[#F2C14E]">
-                          {leader.awards}
-                        </span>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            ) : (
-              <p className="px-4 py-6 text-center text-xs text-[#FAF7F0]/55">
-                No Man of the Match winners match your filter.
-              </p>
-            )}
+            ))}
           </div>
         )}
       </section>
 
-      {/* Tournament Records Grid */}
-      <section className="space-y-3" aria-label="Tournament records">
+      {/* Tournament Records Wall */}
+      <section className="space-y-3" aria-label="Tournament Records Wall">
         <div className="flex items-center gap-2">
           <Sparkles className="h-4 w-4 text-[#D4A017]" />
           <h3 className="font-display text-sm font-bold uppercase tracking-[0.1em] text-[#FAF7F0]">
-            {t.stats.records}
+            Tournament Records Wall
           </h3>
         </div>
-
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {records.highestIndividual && (
-            <div className="glass-card rounded-2xl p-4">
-              <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#D4A017]">
-                Highest Individual Score
-              </p>
-              <p className="mt-1 font-display text-2xl font-bold tabular-nums text-[#F2C14E]">
-                {records.highestIndividual.runs}
-                {records.highestIndividual.notOut ? "*" : ""}
-              </p>
-              <p className="text-xs font-semibold text-[#FAF7F0]">
-                {records.highestIndividual.player} ({records.highestIndividual.team.name})
-              </p>
-              <p className="text-[11px] text-[#FAF7F0]/55">
-                Match {padMatchNumber(records.highestIndividual.matchNumber)}
-              </p>
-            </div>
-          )}
-
-          {records.bestBowling && (
-            <div className="glass-card rounded-2xl p-4">
-              <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#4ADE80]">
-                Best Bowling Figures
-              </p>
-              <p className="mt-1 font-display text-2xl font-bold tabular-nums text-[#4ADE80]">
-                {records.bestBowling.runs !== undefined
-                  ? `${records.bestBowling.wickets}/${records.bestBowling.runs}`
-                  : `${records.bestBowling.wickets} wkts`}
-              </p>
-              <p className="text-xs font-semibold text-[#FAF7F0]">
-                {records.bestBowling.player} ({records.bestBowling.team.name})
-                {records.bestBowling.overs ? ` • ${records.bestBowling.overs} ov` : ""}
-              </p>
-              <p className="text-[11px] text-[#FAF7F0]/55">
-                Match {padMatchNumber(records.bestBowling.matchNumber)}
-              </p>
-            </div>
-          )}
-
-          {records.highestTotal && (
-            <div className="glass-card rounded-2xl p-4">
-              <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#D4A017]">
-                Highest Team Total
-              </p>
-              <p className="mt-1 font-display text-2xl font-bold tabular-nums text-[#FAF7F0]">
-                {records.highestTotal.score}
-              </p>
-              <p className="text-xs font-semibold text-[#FAF7F0]">
-                {records.highestTotal.team.name} ({records.highestTotal.overs} ov)
-              </p>
-              <p className="text-[11px] text-[#FAF7F0]/55">
-                vs {records.highestTotal.opponent.name} • Match {padMatchNumber(records.highestTotal.matchNumber)}
-              </p>
-            </div>
-          )}
-
-          {records.biggestRunWin && (
-            <div className="glass-card rounded-2xl p-4">
-              <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#D4A017]">
-                Biggest Victory (Runs)
-              </p>
-              <p className="mt-1 font-display text-2xl font-bold tabular-nums text-[#FAF7F0]">
-                {records.biggestRunWin.margin} Runs
-              </p>
-              <p className="text-xs font-semibold text-[#FAF7F0]">
-                {records.biggestRunWin.team.name}
-              </p>
-              <p className="text-[11px] text-[#FAF7F0]/55">
-                Match {padMatchNumber(records.biggestRunWin.matchNumber)}
-              </p>
-            </div>
-          )}
-
-          {records.lowestTotal && (
-            <div className="glass-card rounded-2xl p-4">
-              <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#F87171]">
-                Lowest Team Total
-              </p>
-              <p className="mt-1 font-display text-2xl font-bold tabular-nums text-[#FAF7F0]">
-                {records.lowestTotal.score}
-              </p>
-              <p className="text-xs font-semibold text-[#FAF7F0]">
-                {records.lowestTotal.team.name} ({records.lowestTotal.overs} ov)
-              </p>
-              <p className="text-[11px] text-[#FAF7F0]/55">
-                vs {records.lowestTotal.opponent.name} • Match {padMatchNumber(records.lowestTotal.matchNumber)}
-              </p>
-            </div>
-          )}
-
-          <div className="glass-card flex flex-col justify-between rounded-2xl p-4">
-            <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-[#D4A017]">
-              <Shield className="h-3.5 w-3.5" />
-              Season Rule
-            </div>
-            <p className="mt-1 font-display text-lg font-bold text-[#FAF7F0]">
-              {data.season.oversPerInnings} Overs / Innings
+          <div className="glass-card rounded-2xl p-4">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-[#D4A017]">Most Fours</p>
+            <p className="mt-1 font-display text-2xl font-bold text-[#F2C14E]">
+              {records.mostFours ? `${records.mostFours.fours} Fours` : "—"}
             </p>
-            <p className="text-[11px] text-[#FAF7F0]/60">
-              {data.teams.length} Teams • Top {data.season.topQualifiers} Playoff Zone
+            <p className="text-xs text-[#FAF7F0]/75">
+              {records.mostFours ? `${records.mostFours.player} (${records.mostFours.team.name})` : "Pending live entries"}
+            </p>
+          </div>
+
+          <div className="glass-card rounded-2xl p-4">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-[#FFB74D]">Most Sixes</p>
+            <p className="mt-1 font-display text-2xl font-bold text-[#FFB74D]">
+              {records.mostSixes ? `${records.mostSixes.sixes} Sixes` : "0 Recorded"}
+            </p>
+            <p className="text-xs text-[#FAF7F0]/75">
+              {records.mostSixes ? `${records.mostSixes.player} (${records.mostSixes.team.name})` : "Auto-tracked in Live Scorer"}
+            </p>
+          </div>
+
+          <div className="glass-card rounded-2xl p-4">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-[#D4A017]">Fastest 50</p>
+            <p className="mt-1 font-display text-2xl font-bold text-[#FAF7F0]">
+              {records.fastest50
+                ? records.fastest50.balls !== undefined
+                  ? `${records.fastest50.balls} Balls`
+                  : `${records.fastest50.runs}*`
+                : "—"}
+            </p>
+            <p className="text-xs text-[#FAF7F0]/75">
+              {records.fastest50
+                ? `${records.fastest50.player} (${records.fastest50.team.name}) • M${padMatchNumber(records.fastest50.matchNumber)}`
+                : "No 50+ yet"}
+            </p>
+            {records.fastest50 && (
+              <p className="text-[10px] text-[#FAF7F0]/50">{records.fastest50.note}</p>
+            )}
+          </div>
+
+          <div className="glass-card rounded-2xl p-4">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-[#4ADE80]">Best Bowling Figures</p>
+            <p className="mt-1 font-display text-2xl font-bold text-[#4ADE80]">
+              {records.bestBowling
+                ? records.bestBowling.runs !== undefined
+                  ? `${records.bestBowling.wickets}/${records.bestBowling.runs}`
+                  : `${records.bestBowling.wickets} wkts`
+                : "—"}
+            </p>
+            <p className="text-xs text-[#FAF7F0]/75">
+              {records.bestBowling
+                ? `${records.bestBowling.player} (${records.bestBowling.team.name}) • M${padMatchNumber(records.bestBowling.matchNumber)}`
+                : "—"}
+            </p>
+          </div>
+
+          <div className="glass-card rounded-2xl p-4">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-[#38BDF8]">Highest Partnership</p>
+            <p className="mt-1 font-display text-2xl font-bold text-[#38BDF8]">
+              {records.highestPartnership ? `${records.highestPartnership.runs} Runs` : "Live Tracked"}
+            </p>
+            <p className="text-xs text-[#FAF7F0]/75">
+              {records.highestPartnership
+                ? `${records.highestPartnership.batter1} & ${records.highestPartnership.batter2} (${records.highestPartnership.team.name})`
+                : "Auto-tracked in Pro Live Scorer"}
+            </p>
+          </div>
+
+          <div className="glass-card rounded-2xl p-4">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-[#D4A017]">Most Consecutive Wins</p>
+            <p className="mt-1 font-display text-2xl font-bold text-[#F2C14E]">
+              {records.mostConsecutiveWins ? `${records.mostConsecutiveWins.streak} Wins` : "—"}
+            </p>
+            <p className="text-xs text-[#FAF7F0]/75">
+              {records.mostConsecutiveWins ? records.mostConsecutiveWins.team.name : "—"}
             </p>
           </div>
         </div>
@@ -693,7 +576,9 @@ export default function StatsPage() {
 
       <div className="glass-card flex items-start gap-2.5 rounded-2xl p-3.5 text-xs text-[#FAF7F0]/65">
         <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#D4A017]" />
-        <p>{t.stats.partialNote}</p>
+        <p>
+          All leaderboards, MVP rankings, and awards are calculated dynamically via permanent <code className="text-[#F2C14E]">playerId</code> from the Central Player Database. Economy rates reflect spells with recorded overs; Super Admins can tune MVP point weights under <strong>/admin → Backup</strong>.
+        </p>
       </div>
     </div>
   );
