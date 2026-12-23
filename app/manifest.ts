@@ -38,6 +38,29 @@ export default function manifest(): MetadataRoute.Manifest {
         purpose: "maskable",
       },
     ],
+    screenshots: [
+      {
+        src: "/screenshots/mobile-match-center.png",
+        sizes: "390x844",
+        type: "image/png",
+        form_factor: "narrow",
+        label: "NPL Match Center — Scorecards, EN/BN Results & Cricket Analytics",
+      },
+      {
+        src: "/screenshots/mobile-highlights.png",
+        sizes: "390x844",
+        type: "image/png",
+        form_factor: "narrow",
+        label: "Man of the Match Spotlight, Audit Status & Shareable Match Cards",
+      },
+      {
+        src: "/screenshots/desktop-showcase.png",
+        sizes: "1280x720",
+        type: "image/png",
+        form_factor: "wide",
+        label: "Nourish Premier League Season 4 (2026) — Official Tournament Banner",
+      },
+    ],
     shortcuts: [
       {
         name: "Live Score",

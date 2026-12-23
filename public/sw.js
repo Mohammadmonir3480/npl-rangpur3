@@ -1,9 +1,9 @@
-const CACHE_NAME = "npl-rangpur3-v7";
+const CACHE_NAME = "npl-rangpur3-v8";
 const OFFLINE_URL = "/offline";
+const LIVE_ROUTES = ["/live", "/admin", "/admin/live-scorer"];
 const PRECACHE_URLS = [
   "/",
   "/offline",
-  "/live",
   "/matches",
   "/table",
   "/stats",
@@ -14,9 +14,6 @@ const PRECACHE_URLS = [
   "/tournament/awards",
   "/teams",
   "/archive",
-  "/admin",
-  "/admin/live-scorer",
-  "/admin/poster-generator",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
   "/icons/icon-512-maskable.png",
@@ -61,15 +58,38 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Never intercept API routes or Digital Asset Links so auth & verification stay fresh
+  // 1. Explicitly bypass ALL API routes, Digital Asset Links, Next data/RSC live payloads
+  const isRscOrData =
+    url.pathname.startsWith("/_next/data/") ||
+    url.searchParams.has("_rsc") ||
+    request.headers.get("RSC") === "1" ||
+    request.headers.get("Next-Router-State-Tree") !== null;
+
   if (
     url.pathname.startsWith("/api/") ||
-    url.pathname.startsWith("/.well-known/")
+    url.pathname.startsWith("/.well-known/") ||
+    url.pathname === "/manifest.webmanifest" ||
+    url.pathname === "/sw.js" ||
+    isRscOrData
   ) {
     return;
   }
 
-  // Network-first for navigation with cached route -> /offline -> / fallback
+  const isLiveOrAdminRoute = LIVE_ROUTES.some(
+    (route) => url.pathname === route || url.pathname.startsWith(`${route}/`)
+  );
+
+  // 2. Network-only for /live and /admin navigation when online (falls back to /offline so stale live scores never pose as current)
+  if (request.mode === "navigate" && isLiveOrAdminRoute) {
+    event.respondWith(
+      fetch(request, { cache: "no-store" }).catch(() =>
+        caches.match(OFFLINE_URL).then((res) => res || caches.match("/"))
+      )
+    );
+    return;
+  }
+
+  // 3. Network-first for standard pages -> cached route -> /offline -> /
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request)
@@ -89,24 +109,25 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Cache-first for static assets
-  event.respondWith(
-    caches.match(request).then((cached) => {
-      if (cached) return cached;
-      return fetch(request)
-        .then((response) => {
-          if (
-            response.ok &&
-            (url.pathname.startsWith("/_next/static") ||
-              url.pathname.startsWith("/images") ||
-              url.pathname.startsWith("/icons"))
-          ) {
-            const clone = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
-          }
-          return response;
-        })
-        .catch(() => cached);
-    })
-  );
+  // 4. Cache-first strictly for immutable static assets
+  if (
+    url.pathname.startsWith("/_next/static/") ||
+    url.pathname.startsWith("/images/") ||
+    url.pathname.startsWith("/icons/")
+  ) {
+    event.respondWith(
+      caches.match(request).then((cached) => {
+        if (cached) return cached;
+        return fetch(request)
+          .then((response) => {
+            if (response.ok) {
+              const clone = response.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+            }
+            return response;
+          })
+          .catch(() => cached);
+      })
+    );
+  }
 });

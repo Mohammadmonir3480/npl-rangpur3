@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Check, Download, Share2, Sparkles, X } from "lucide-react";
 import type { Match, Team, TournamentData } from "@/types/tournament";
 import { getTeamById } from "@/lib/seasons";
@@ -251,6 +251,29 @@ export function ShareMatchCard({
 
   const team1 = getTeamById(data, match.team1Id);
   const team2 = getTeamById(data, match.team2Id);
+
+  useEffect(() => {
+    if (!open) return;
+    let closedViaPop = false;
+    window.history.pushState({ nplModal: "shareCard", match: match.matchNumber }, "");
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    const onPopState = () => {
+      closedViaPop = true;
+      setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("popstate", onPopState);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("popstate", onPopState);
+      if (!closedViaPop && window.history.state?.nplModal === "shareCard") {
+        window.history.back();
+      }
+    };
+  }, [open, match.matchNumber]);
 
   const handleOpen = async () => {
     setOpen(true);

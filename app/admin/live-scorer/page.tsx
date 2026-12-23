@@ -902,7 +902,7 @@ export default function ProLiveScorerPage() {
           )}
 
           {/* PRO SCORING KEYPAD */}
-          <div className="glass-card space-y-2.5 rounded-2xl p-3.5 sm:p-4">
+          <div className="glass-card space-y-2.5 rounded-2xl p-3.5 sm:p-4 touch-manipulation select-none">
             <div className="grid grid-cols-4 gap-2">
               {[0, 1, 2, 3].map((r) => (
                 <button
@@ -910,7 +910,7 @@ export default function ProLiveScorerPage() {
                   type="button"
                   disabled={activeComputed.inningsComplete || activeComputed.needsNewBowler}
                   onClick={() => handleRunTap(r)}
-                  className="h-14 cursor-pointer rounded-xl border border-[#FAF7F0]/15 bg-[#102542]/95 font-display text-2xl font-bold text-[#FAF7F0] active:scale-95 disabled:opacity-40"
+                  className="h-14 cursor-pointer touch-manipulation rounded-xl border border-[#FAF7F0]/15 bg-[#102542]/95 font-display text-2xl font-bold text-[#FAF7F0] active:scale-95 disabled:opacity-40"
                 >
                   {r}
                 </button>
@@ -922,7 +922,7 @@ export default function ProLiveScorerPage() {
                 type="button"
                 disabled={activeComputed.inningsComplete || activeComputed.needsNewBowler}
                 onClick={() => handleRunTap(4)}
-                className="h-14 cursor-pointer rounded-xl border border-[#D4A017]/60 bg-[#D4A017]/20 font-display text-xl font-bold text-[#F2C14E] active:scale-95 disabled:opacity-40"
+                className="h-14 cursor-pointer touch-manipulation rounded-xl border border-[#D4A017]/60 bg-[#D4A017]/20 font-display text-xl font-bold text-[#F2C14E] active:scale-95 disabled:opacity-40"
               >
                 4 FOUR
               </button>
@@ -930,7 +930,7 @@ export default function ProLiveScorerPage() {
                 type="button"
                 disabled={activeComputed.inningsComplete || activeComputed.needsNewBowler}
                 onClick={() => handleRunTap(6)}
-                className="h-14 cursor-pointer rounded-xl border border-[#1E6B3A] bg-[#1E6B3A]/50 font-display text-xl font-bold text-[#FAF7F0] active:scale-95 disabled:opacity-40"
+                className="h-14 cursor-pointer touch-manipulation rounded-xl border border-[#1E6B3A] bg-[#1E6B3A]/50 font-display text-xl font-bold text-[#FAF7F0] active:scale-95 disabled:opacity-40"
               >
                 6 SIX
               </button>
@@ -938,7 +938,7 @@ export default function ProLiveScorerPage() {
                 type="button"
                 disabled={activeComputed.inningsComplete || activeComputed.needsNewBowler}
                 onClick={openWicketDialog}
-                className="h-14 cursor-pointer rounded-xl border border-[#C81D25] bg-[#C81D25]/85 font-display text-xl font-bold text-[#FAF7F0] active:scale-95 disabled:opacity-40"
+                className="h-14 cursor-pointer touch-manipulation rounded-xl border border-[#C81D25] bg-[#C81D25]/85 font-display text-xl font-bold text-[#FAF7F0] active:scale-95 disabled:opacity-40"
               >
                 WICKET
               </button>
@@ -956,7 +956,7 @@ export default function ProLiveScorerPage() {
                     setExtraRunsInput("1");
                     setNoBallBatRuns("0");
                   }}
-                  className="h-11 cursor-pointer rounded-xl border border-[#D4A017]/35 bg-[#081426] font-display text-[11px] font-bold uppercase text-[#F2C14E] hover:border-[#D4A017] disabled:opacity-40"
+                  className="h-11 cursor-pointer touch-manipulation rounded-xl border border-[#D4A017]/35 bg-[#081426] font-display text-[11px] font-bold uppercase text-[#F2C14E] active:scale-95 hover:border-[#D4A017] disabled:opacity-40"
                 >
                   {ex === "noball" ? "No Ball" : ex === "legbye" ? "Leg Bye" : ex}
                 </button>
@@ -982,7 +982,7 @@ export default function ProLiveScorerPage() {
                     handleRunTap(Math.max(0, Number(customRuns) || 0));
                     setCustomRuns("");
                   }}
-                  className="cursor-pointer rounded-xl border border-[#FAF7F0]/20 bg-[#102542] px-3 font-display text-xs font-bold uppercase text-[#FAF7F0] disabled:opacity-40"
+                  className="cursor-pointer touch-manipulation rounded-xl border border-[#FAF7F0]/20 bg-[#102542] px-3 font-display text-xs font-bold uppercase text-[#FAF7F0] active:scale-95 disabled:opacity-40"
                 >
                   Add
                 </button>
@@ -990,7 +990,7 @@ export default function ProLiveScorerPage() {
               <button
                 type="button"
                 onClick={() => setShowShotZones((v) => !v)}
-                className={`inline-flex h-10 cursor-pointer items-center justify-center rounded-xl border px-2.5 ${
+                className={`inline-flex h-10 cursor-pointer touch-manipulation items-center justify-center rounded-xl border px-2.5 active:scale-95 ${
                   showShotZones || selectedZone
                     ? "border-[#D4A017] bg-[#D4A017]/20 text-[#F2C14E]"
                     : "border-[#FAF7F0]/15 bg-[#081426] text-[#FAF7F0]/75"
@@ -1002,7 +1002,7 @@ export default function ProLiveScorerPage() {
               <button
                 type="button"
                 onClick={handleSwapStrike}
-                className="inline-flex h-10 cursor-pointer items-center justify-center rounded-xl border border-[#FAF7F0]/15 bg-[#081426] px-2.5 text-[#FAF7F0]/80 hover:border-[#D4A017]"
+                className="inline-flex h-10 cursor-pointer touch-manipulation items-center justify-center rounded-xl border border-[#FAF7F0]/15 bg-[#081426] px-2.5 text-[#FAF7F0]/80 active:scale-95 hover:border-[#D4A017]"
                 title="Swap Strike"
               >
                 <ArrowLeftRight className="h-4 w-4" />
@@ -1011,7 +1011,7 @@ export default function ProLiveScorerPage() {
                 type="button"
                 onClick={handleUndo}
                 disabled={activeConfig?.events.length === 0}
-                className="inline-flex h-10 cursor-pointer items-center justify-center rounded-xl border border-[#C81D25]/45 bg-[#C81D25]/15 px-2.5 text-[#FCA5A5] disabled:opacity-35"
+                className="inline-flex h-10 cursor-pointer touch-manipulation items-center justify-center rounded-xl border border-[#C81D25]/45 bg-[#C81D25]/15 px-2.5 text-[#FCA5A5] active:scale-95 disabled:opacity-35"
                 title="Undo Last Ball"
               >
                 <Undo2 className="h-4 w-4" />

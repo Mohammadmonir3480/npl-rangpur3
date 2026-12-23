@@ -40,7 +40,7 @@ export function AppHeader() {
   const isAdminActive = pathname.startsWith("/admin");
 
   return (
-    <header className="glass-header sticky top-0 z-40">
+    <header className="glass-header sticky top-0 z-40 pt-[env(safe-area-inset-top)]">
       <div className="h-[2px] w-full broadcast-gold-rule" />
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3.5 py-2.5 sm:gap-3 sm:px-6 sm:py-3">
         <Link

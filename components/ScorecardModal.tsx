@@ -31,15 +31,28 @@ export function ScorecardModal({ match, data, onClose }: ScorecardModalProps) {
 
   useEffect(() => {
     if (!match) return;
+    let closedViaPop = false;
+    const modalState = { nplModal: "scorecard", id: match.id };
+    window.history.pushState(modalState, "");
+
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
+    };
+    const onPopState = () => {
+      closedViaPop = true;
+      onClose();
     };
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     window.addEventListener("keydown", onKey);
+    window.addEventListener("popstate", onPopState);
     return () => {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", onKey);
+      window.removeEventListener("popstate", onPopState);
+      if (!closedViaPop && window.history.state?.nplModal === "scorecard") {
+        window.history.back();
+      }
     };
   }, [match, onClose]);
 
