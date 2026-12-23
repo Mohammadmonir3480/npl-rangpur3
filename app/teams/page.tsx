@@ -4,6 +4,7 @@ import Image from "next/image";
 import { Crown, ShieldCheck, Users } from "lucide-react";
 import { useSeason } from "@/components/SeasonProvider";
 import { TeamBadge } from "@/components/TeamBadge";
+import { getPlayersForTeam } from "@/lib/playerRegistry";
 
 export default function TeamsPage() {
   const { data, standings } = useSeason();
@@ -14,13 +15,13 @@ export default function TeamsPage() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#D4A017]">
-            {data.season.label} • {data.teams.length} Franchises
+            {data.season.label} • {data.teams.length} Franchises • {(data.players ?? []).length} Players
           </p>
           <h2 className="font-display text-2xl font-bold uppercase tracking-wide text-[#FAF7F0] sm:text-3xl">
             Teams &amp; Squads
           </h2>
           <p className="text-xs text-[#FAF7F0]/65">
-            Nourish Poultry &amp; Hatchery Ltd. Rangpur-3 • Official verified player rosters
+            Nourish Poultry &amp; Hatchery Ltd. Rangpur-3 • Synced with Central Player Database
           </p>
         </div>
         <Image
@@ -36,6 +37,8 @@ export default function TeamsPage() {
       <div className="grid gap-5 md:grid-cols-2">
         {data.teams.map((team) => {
           const standing = standings.find((s) => s.team.id === team.id);
+          const teamRoster = getPlayersForTeam(data.players, team.id);
+          const captainPlayer = teamRoster.find((p) => p.isCaptain);
 
           return (
             <article
@@ -79,7 +82,7 @@ export default function TeamsPage() {
                       <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#FAF7F0]/75">
                         <span className="inline-flex items-center gap-1 font-semibold text-[#F2C14E]">
                           <Crown className="h-3.5 w-3.5" />
-                          {team.captain}
+                          {captainPlayer?.fullName ?? team.captain}
                         </span>
                         <span className="font-bn text-[#FAF7F0]/65">
                           ({team.captainBn})
@@ -105,7 +108,7 @@ export default function TeamsPage() {
                 <div className="mt-3.5 flex items-center justify-between text-[11px] text-[#FAF7F0]/60">
                   <div className="inline-flex items-center gap-1.5">
                     <Users className="h-3.5 w-3.5 text-[#D4A017]" />
-                    <span>{team.squad.length} Players Registered</span>
+                    <span>{teamRoster.length} Players Registered</span>
                   </div>
                   <div className="flex items-center gap-1.5">
                     <span className="font-mono text-[10px] uppercase">{team.shortName}</span>
@@ -123,28 +126,31 @@ export default function TeamsPage() {
                 </div>
               </div>
 
-              {/* Squad Roster Grid */}
+              {/* Squad Roster Grid (Central Player DB) */}
               <div className="p-4 sm:p-5">
                 <p className="mb-2.5 text-[10px] font-bold uppercase tracking-[0.14em] text-[#FAF7F0]/50">
                   Official Squad Roster
                 </p>
                 <div className="grid grid-cols-2 gap-2">
-                  {team.squad.map((player, index) => (
+                  {teamRoster.map((player, index) => (
                     <div
-                      key={`${team.id}-${player.name}`}
-                      className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-xs transition-colors ${
+                      key={player.playerId}
+                      title={`${player.fullName} • ${player.role} (${player.playerId})`}
+                      className={`flex items-center gap-1.5 rounded-xl border px-2.5 py-2 text-xs transition-colors sm:px-3 ${
                         player.isCaptain
                           ? "border-[#D4A017]/40 bg-[#D4A017]/10 font-bold text-[#FAF7F0]"
                           : "border-[#FAF7F0]/8 bg-[#081426]/55 font-medium text-[#FAF7F0]/85 hover:bg-[#081426]/85"
                       }`}
                     >
                       <span className="w-5 shrink-0 font-display text-[11px] font-semibold tabular-nums text-[#FAF7F0]/45">
-                        {String(index + 1).padStart(2, "0")}
+                        {player.jerseyNumber !== undefined
+                          ? String(player.jerseyNumber).padStart(2, "0")
+                          : String(index + 1).padStart(2, "0")}
                       </span>
-                      <span className="truncate">{player.name}</span>
+                      <span className="min-w-0 flex-1 truncate">{player.fullName}</span>
                       {player.isCaptain && (
                         <span
-                          className="ml-auto shrink-0 rounded bg-[#D4A017] px-1.5 py-0.5 font-display text-[9px] font-bold leading-none text-[#081426]"
+                          className="shrink-0 rounded bg-[#D4A017] px-1.5 py-0.5 font-display text-[9px] font-bold leading-none text-[#081426]"
                           title="Captain"
                         >
                           C

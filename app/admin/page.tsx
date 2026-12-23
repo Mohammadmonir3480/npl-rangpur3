@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
+  AlertTriangle,
   Award,
   CheckCircle2,
   Cloud,
@@ -9,26 +10,44 @@ import {
   Database,
   Download,
   Edit3,
+  History,
+  Lock,
+  LogOut,
   Plus,
   Radio,
   RotateCcw,
   Save,
+  ShieldCheck,
   Trash2,
   Upload,
+  Users,
 } from "lucide-react";
 import { useSeason } from "@/components/SeasonProvider";
 import { LiveScorer } from "@/components/LiveScorer";
-import { ballsToOvers } from "@/lib/standings";
+import { SquadManager } from "@/components/SquadManager";
 import { getTeamById } from "@/lib/seasons";
-import { padMatchNumber } from "@/lib/format";
+import { formatMatchDate, padMatchNumber } from "@/lib/format";
+import { validateScorecard } from "@/lib/tournamentEngine";
+import { validateTournamentBackupJson } from "@/lib/backupService";
+import {
+  buildPlayerId,
+  findPlayerIdInTeam,
+  getPlayersForTeam,
+} from "@/lib/playerRegistry";
+import { signInAdminFirebase, signOutAdminFirebase } from "@/lib/dataService";
+import type {
+  AdminRole,
+  AdminSession,
+  ScorecardValidationIssue,
+} from "@/types/cricket";
 import type {
   BattingEntry,
   BowlingEntry,
+  Innings,
   Match,
-  TournamentData,
 } from "@/types/tournament";
 
-type AdminTab = "scorer" | "edit" | "data";
+type AdminTab = "scorer" | "edit" | "squads" | "backups";
 
 function oversInputToBalls(oversStr: string): number {
   const clean = oversStr.trim();
@@ -40,6 +59,7 @@ function oversInputToBalls(oversStr: string): number {
 const CUSTOM_PLAYER_VALUE = "__custom__";
 
 interface BattingRowDraft {
+  playerId?: string;
   name: string;
   isCustom: boolean;
   runs: string;
@@ -49,72 +69,13 @@ interface BattingRowDraft {
 }
 
 interface BowlingRowDraft {
+  playerId?: string;
   name: string;
   isCustom: boolean;
   overs: string;
   maidens: string;
   runs: string;
   wickets: string;
-}
-
-function toBattingDraft(entries: BattingEntry[] | undefined, squadNames: Set<string>): BattingRowDraft[] {
-  return (entries ?? []).map((b) => ({
-    name: b.name,
-    isCustom: !squadNames.has(b.name.replace(/\s*\(C\)\s*$/i, "")),
-    runs: String(b.runs),
-    fours: b.fours !== undefined ? String(b.fours) : "",
-    notOut: Boolean(b.notOut),
-    dismissal: b.dismissal ?? "",
-  }));
-}
-
-function toBowlingDraft(entries: BowlingEntry[] | undefined, squadNames: Set<string>): BowlingRowDraft[] {
-  return (entries ?? []).map((bw) => ({
-    name: bw.name,
-    isCustom: !squadNames.has(bw.name.replace(/\s*\(C\)\s*$/i, "")),
-    overs: bw.overs ?? "",
-    maidens: String(bw.maidens ?? 0),
-    runs: bw.runs !== undefined ? String(bw.runs) : "",
-    wickets: String(bw.wickets),
-  }));
-}
-
-function toBattingEntries(rows: BattingRowDraft[]): BattingEntry[] {
-  return rows
-    .filter((r) => r.name.trim().length > 0)
-    .map((r) => {
-      const entry: BattingEntry = {
-        name: r.name.trim(),
-        runs: Math.max(0, Number(r.runs) || 0),
-      };
-      if (r.notOut) entry.notOut = true;
-      if (r.fours.trim() !== "") entry.fours = Math.max(0, Number(r.fours) || 0);
-      if (r.dismissal.trim()) entry.dismissal = r.dismissal.trim();
-      return entry;
-    });
-}
-
-function toBowlingEntries(rows: BowlingRowDraft[]): BowlingEntry[] {
-  return rows
-    .filter((r) => r.name.trim().length > 0)
-    .map((r) => {
-      const oversTrim = r.overs.trim();
-      const runsVal = r.runs.trim() !== "" ? Math.max(0, Number(r.runs) || 0) : undefined;
-      const balls = oversTrim ? oversInputToBalls(oversTrim) : 0;
-      const econ =
-        runsVal !== undefined && balls > 0
-          ? Number((runsVal / (balls / 6)).toFixed(2))
-          : undefined;
-      const entry: BowlingEntry = {
-        name: r.name.trim(),
-        wickets: Math.max(0, Number(r.wickets) || 0),
-        maidens: Math.max(0, Number(r.maidens) || 0),
-      };
-      if (oversTrim) entry.overs = oversTrim;
-      if (runsVal !== undefined) entry.runs = runsVal;
-      if (econ !== undefined) entry.economy = econ;
-      return entry;
-    });
 }
 
 export default function AdminPage() {
@@ -125,21 +86,113 @@ export default function AdminPage() {
     cloudConfigured,
     cloudSynced,
     cloudMessage,
+    backups,
     updateMatch,
     replaceSeasonData,
+    restoreSnapshot,
     resetSeasonData,
     seedCloudFromJson,
   } = useSeason();
+
+  // Auth & Role state
+  const [authLoading, setAuthLoading] = useState(true);
+  const [envAuthConfigured, setEnvAuthConfigured] = useState(false);
+  const [session, setSession] = useState<AdminSession>({
+    authenticated: false,
+    role: null,
+    mode: "demo",
+  });
+  const [loginPassword, setLoginPassword] = useState("");
+  const [fbEmail, setFbEmail] = useState("");
+  const [fbPassword, setFbPassword] = useState("");
+  const [authError, setAuthError] = useState<string | null>(null);
+
   const [activeTab, setActiveTab] = useState<AdminTab>("scorer");
   const [toast, setToast] = useState<string | null>(null);
   const [seeding, setSeeding] = useState<boolean>(false);
+  const [validationErrors, setValidationErrors] = useState<ScorecardValidationIssue[]>([]);
+  const [validationWarnings, setValidationWarnings] = useState<ScorecardValidationIssue[]>([]);
+  const [importErrors, setImportErrors] = useState<string[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/admin/session")
+      .then((res) => res.json())
+      .then(
+        (json: {
+          authenticated: boolean;
+          role: AdminRole | null;
+          mode: "env_session" | "demo";
+          envAuthConfigured: boolean;
+        }) => {
+          if (!active) return;
+          setEnvAuthConfigured(Boolean(json.envAuthConfigured));
+          if (json.authenticated && json.role) {
+            setSession({
+              authenticated: true,
+              role: json.role,
+              mode: "env_session",
+            });
+          } else if (!json.envAuthConfigured && !cloudConfigured) {
+            // Neither server password env vars nor Firebase Auth configured yet -> demo mode notice
+            setSession({
+              authenticated: false,
+              role: null,
+              mode: "demo",
+            });
+          }
+        }
+      )
+      .catch(() => {
+        if (!active) return;
+        setSession({ authenticated: false, role: null, mode: "demo" });
+      })
+      .finally(() => {
+        if (active) setAuthLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [cloudConfigured]);
+
+  const centralPlayers = useMemo(() => data.players ?? [], [data.players]);
 
   const initialMatch =
-    data.matches.find((m) => m.status === "upcoming") ?? data.matches[0];
+    data.matches.find((m) => m.status === "upcoming" || m.status === "scheduled") ??
+    data.matches[0];
 
-  const getSquadSet = (teamId: string) => {
-    const team = getTeamById(data, teamId);
-    return new Set((team?.squad ?? []).map((p) => p.name));
+  const buildBatDraft = (entries: BattingEntry[] | undefined, tId: string): BattingRowDraft[] => {
+    const teamRoster = getPlayersForTeam(centralPlayers, tId);
+    const idSet = new Set(teamRoster.map((p) => p.playerId));
+    return (entries ?? []).map((b) => {
+      const pid = b.playerId ?? findPlayerIdInTeam(centralPlayers, tId, b.name);
+      return {
+        playerId: pid,
+        name: b.name,
+        isCustom: !(pid && idSet.has(pid)),
+        runs: String(b.runs),
+        fours: b.fours !== undefined ? String(b.fours) : "",
+        notOut: Boolean(b.notOut),
+        dismissal: b.dismissal ?? "",
+      };
+    });
+  };
+
+  const buildBowlDraft = (entries: BowlingEntry[] | undefined, tId: string): BowlingRowDraft[] => {
+    const teamRoster = getPlayersForTeam(centralPlayers, tId);
+    const idSet = new Set(teamRoster.map((p) => p.playerId));
+    return (entries ?? []).map((bw) => {
+      const pid = bw.playerId ?? findPlayerIdInTeam(centralPlayers, tId, bw.name);
+      return {
+        playerId: pid,
+        name: bw.name,
+        isCustom: !(pid && idSet.has(pid)),
+        overs: bw.overs ?? "",
+        maidens: String(bw.maidens ?? 0),
+        runs: bw.runs !== undefined ? String(bw.runs) : "",
+        wickets: String(bw.wickets),
+      };
+    });
   };
 
   const [editMatchId, setEditMatchId] = useState<string>(initialMatch?.id ?? "");
@@ -153,10 +206,10 @@ export default function AdminPage() {
   const [e1, setE1] = useState<string>(String(initialMatch?.innings?.[0]?.extras ?? 0));
   const [ao1, setAo1] = useState<boolean>(Boolean(initialMatch?.innings?.[0]?.allOut));
   const [bat1Rows, setBat1Rows] = useState<BattingRowDraft[]>(() =>
-    toBattingDraft(initialMatch?.innings?.[0]?.batting, getSquadSet(initialMatch?.team1Id ?? data.teams[0].id))
+    buildBatDraft(initialMatch?.innings?.[0]?.batting, initialMatch?.team1Id ?? data.teams[0].id)
   );
   const [bowl1Rows, setBowl1Rows] = useState<BowlingRowDraft[]>(() =>
-    toBowlingDraft(initialMatch?.innings?.[0]?.bowlingByOpponent, getSquadSet(initialMatch?.team2Id ?? data.teams[1].id))
+    buildBowlDraft(initialMatch?.innings?.[0]?.bowlingByOpponent, initialMatch?.team2Id ?? data.teams[1].id)
   );
 
   const [r2, setR2] = useState<string>(String(initialMatch?.innings?.[1]?.runs ?? 0));
@@ -165,14 +218,13 @@ export default function AdminPage() {
   const [e2, setE2] = useState<string>(String(initialMatch?.innings?.[1]?.extras ?? 0));
   const [ao2, setAo2] = useState<boolean>(Boolean(initialMatch?.innings?.[1]?.allOut));
   const [bat2Rows, setBat2Rows] = useState<BattingRowDraft[]>(() =>
-    toBattingDraft(initialMatch?.innings?.[1]?.batting, getSquadSet(initialMatch?.team2Id ?? data.teams[1].id))
+    buildBatDraft(initialMatch?.innings?.[1]?.batting, initialMatch?.team2Id ?? data.teams[1].id)
   );
   const [bowl2Rows, setBowl2Rows] = useState<BowlingRowDraft[]>(() =>
-    toBowlingDraft(initialMatch?.innings?.[1]?.bowlingByOpponent, getSquadSet(initialMatch?.team1Id ?? data.teams[0].id))
+    buildBowlDraft(initialMatch?.innings?.[1]?.bowlingByOpponent, initialMatch?.team1Id ?? data.teams[0].id)
   );
 
-  const [motmName, setMotmName] = useState<string>(initialMatch?.motm?.player ?? "");
-  const [motmTeamId, setMotmTeamId] = useState<string>(initialMatch?.motm?.teamId ?? "");
+  const [motmPlayerId, setMotmPlayerId] = useState<string>(initialMatch?.motm?.playerId ?? "");
   const [motmPerf, setMotmPerf] = useState<string>(initialMatch?.motm?.performance ?? "");
   const [notes, setNotes] = useState<string>(initialMatch?.notes ?? "");
 
@@ -180,28 +232,120 @@ export default function AdminPage() {
 
   const team1 = getTeamById(data, team1Id);
   const team2 = getTeamById(data, team2Id);
+  const roster1 = useMemo(
+    () => getPlayersForTeam(centralPlayers, team1Id),
+    [centralPlayers, team1Id]
+  );
+  const roster2 = useMemo(
+    () => getPlayersForTeam(centralPlayers, team2Id),
+    [centralPlayers, team2Id]
+  );
 
-  const bothSquadOptions = useMemo(() => {
-    const t1List = (team1?.squad ?? []).map((p) => ({
-      name: p.name,
-      teamId: team1!.id,
-      teamShort: team1!.shortName,
-    }));
-    const t2List = (team2?.squad ?? []).map((p) => ({
-      name: p.name,
-      teamId: team2!.id,
-      teamShort: team2!.shortName,
-    }));
-    return [...t1List, ...t2List];
-  }, [team1, team2]);
+  const bothSquadOptions = useMemo(
+    () => [
+      ...roster1.map((p) => ({ playerId: p.playerId, name: p.fullName, teamId: p.teamId, teamShort: team1?.shortName ?? "" })),
+      ...roster2.map((p) => ({ playerId: p.playerId, name: p.fullName, teamId: p.teamId, teamShort: team2?.shortName ?? "" })),
+    ],
+    [roster1, roster2, team1?.shortName, team2?.shortName]
+  );
 
   const showToast = (msg: string) => {
     setToast(msg);
     window.setTimeout(() => setToast(null), 3500);
   };
 
+  const handleEnvLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthError(null);
+    const res = await fetch("/api/admin/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ password: loginPassword }),
+    });
+    const json = (await res.json()) as {
+      authenticated?: boolean;
+      role?: AdminRole;
+      error?: string;
+    };
+    if (!res.ok || !json.authenticated || !json.role) {
+      setAuthError(json.error ?? "Authentication failed.");
+      return;
+    }
+    setLoginPassword("");
+    setSession({ authenticated: true, role: json.role, mode: "env_session" });
+  };
+
+  const handleFirebaseLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthError(null);
+    const res = await signInAdminFirebase(fbEmail, fbPassword);
+    if (!res.ok || !res.role) {
+      setAuthError(res.error ?? "Firebase sign-in failed.");
+      return;
+    }
+    setFbPassword("");
+    setSession({
+      authenticated: true,
+      role: res.role,
+      email: res.email,
+      mode: "firebase",
+    });
+  };
+
+  const handleLogout = async () => {
+    if (session.mode === "env_session") {
+      await fetch("/api/admin/logout", { method: "POST" });
+    } else if (session.mode === "firebase") {
+      await signOutAdminFirebase();
+    }
+    setSession({ authenticated: false, role: null, mode: envAuthConfigured ? "env_session" : "demo" });
+    setActiveTab("scorer");
+  };
+
+  const toBattingEntries = (rows: BattingRowDraft[], tId: string): BattingEntry[] =>
+    rows
+      .filter((r) => r.name.trim().length > 0)
+      .map((r) => {
+        const pid = r.playerId ?? findPlayerIdInTeam(centralPlayers, tId, r.name) ?? buildPlayerId(r.name, tId);
+        const entry: BattingEntry = {
+          playerId: pid,
+          name: r.name.trim(),
+          runs: Math.max(0, Number(r.runs) || 0),
+        };
+        if (r.notOut) entry.notOut = true;
+        if (r.fours.trim() !== "") entry.fours = Math.max(0, Number(r.fours) || 0);
+        if (r.dismissal.trim()) entry.dismissal = r.dismissal.trim();
+        return entry;
+      });
+
+  const toBowlingEntries = (rows: BowlingRowDraft[], tId: string): BowlingEntry[] =>
+    rows
+      .filter((r) => r.name.trim().length > 0)
+      .map((r) => {
+        const oversTrim = r.overs.trim();
+        const runsVal = r.runs.trim() !== "" ? Math.max(0, Number(r.runs) || 0) : undefined;
+        const balls = oversTrim ? oversInputToBalls(oversTrim) : 0;
+        const econ =
+          runsVal !== undefined && balls > 0
+            ? Number((runsVal / (balls / 6)).toFixed(2))
+            : undefined;
+        const pid = r.playerId ?? findPlayerIdInTeam(centralPlayers, tId, r.name) ?? buildPlayerId(r.name, tId);
+        const entry: BowlingEntry = {
+          playerId: pid,
+          name: r.name.trim(),
+          wickets: Math.max(0, Number(r.wickets) || 0),
+          maidens: Math.max(0, Number(r.maidens) || 0),
+        };
+        if (oversTrim) entry.overs = oversTrim;
+        if (runsVal !== undefined) entry.runs = runsVal;
+        if (econ !== undefined) entry.economy = econ;
+        return entry;
+      });
+
   const loadMatchIntoForm = (id: string) => {
     setEditMatchId(id);
+    setValidationErrors([]);
+    setValidationWarnings([]);
     const m = data.matches.find((x) => x.id === id);
     if (!m) return;
     const t1 = m.team1Id ?? data.teams[0].id;
@@ -216,19 +360,18 @@ export default function AdminPage() {
     setO1(inn1?.overs ?? "12.0");
     setE1(String(inn1?.extras ?? 0));
     setAo1(Boolean(inn1?.allOut));
-    setBat1Rows(toBattingDraft(inn1?.batting, getSquadSet(inn1?.teamId ?? t1)));
-    setBowl1Rows(toBowlingDraft(inn1?.bowlingByOpponent, getSquadSet(inn1?.teamId === t1 ? t2 : t1)));
+    setBat1Rows(buildBatDraft(inn1?.batting, inn1?.teamId ?? t1));
+    setBowl1Rows(buildBowlDraft(inn1?.bowlingByOpponent, inn1?.teamId === t1 ? t2 : t1));
 
     setR2(String(inn2?.runs ?? 0));
     setW2(String(inn2?.wickets ?? 0));
     setO2(inn2?.overs ?? "12.0");
     setE2(String(inn2?.extras ?? 0));
     setAo2(Boolean(inn2?.allOut));
-    setBat2Rows(toBattingDraft(inn2?.batting, getSquadSet(inn2?.teamId ?? t2)));
-    setBowl2Rows(toBowlingDraft(inn2?.bowlingByOpponent, getSquadSet(inn2?.teamId === t2 ? t1 : t2)));
+    setBat2Rows(buildBatDraft(inn2?.batting, inn2?.teamId ?? t2));
+    setBowl2Rows(buildBowlDraft(inn2?.bowlingByOpponent, inn2?.teamId === t2 ? t1 : t2));
 
-    setMotmName(m.motm?.player ?? "");
-    setMotmTeamId(m.motm?.teamId ?? "");
+    setMotmPlayerId(m.motm?.playerId ?? "");
     setMotmPerf(m.motm?.performance ?? "");
     setNotes(m.notes ?? "");
   };
@@ -237,38 +380,61 @@ export default function AdminPage() {
     e.preventDefault();
     if (!editMatch) return;
     if (team1Id === team2Id) {
-      showToast("Please select two different teams.");
+      setValidationErrors([
+        {
+          severity: "error",
+          inningsIndex: 0,
+          field: "teams",
+          message: "Please select two different teams.",
+        },
+      ]);
       return;
     }
-    const runs1 = Math.max(0, Number(r1) || 0);
-    const wkts1 = Math.min(10, Math.max(0, Number(w1) || 0));
-    const balls1 = oversInputToBalls(o1);
-    const allOut1 = ao1 || wkts1 >= 10;
 
-    const runs2 = Math.max(0, Number(r2) || 0);
-    const wkts2 = Math.min(10, Math.max(0, Number(w2) || 0));
-    const balls2 = oversInputToBalls(o2);
-    const allOut2 = ao2 || wkts2 >= 10;
+    const inn1: Innings = {
+      teamId: team1Id,
+      runs: Number(r1) || 0,
+      wickets: Number(w1) || 0,
+      overs: o1.trim(),
+      balls: oversInputToBalls(o1),
+      allOut: ao1 || Number(w1) >= 10,
+      extras: Math.max(0, Number(e1) || 0),
+      batting: toBattingEntries(bat1Rows, team1Id),
+      bowlingByOpponent: toBowlingEntries(bowl1Rows, team2Id),
+    };
+
+    const inn2: Innings = {
+      teamId: team2Id,
+      runs: Number(r2) || 0,
+      wickets: Number(w2) || 0,
+      overs: o2.trim(),
+      balls: oversInputToBalls(o2),
+      allOut: ao2 || Number(w2) >= 10,
+      extras: Math.max(0, Number(e2) || 0),
+      batting: toBattingEntries(bat2Rows, team2Id),
+      bowlingByOpponent: toBowlingEntries(bowl2Rows, team1Id),
+    };
+
+    const check = validateScorecard([inn1, inn2], data.season.oversPerInnings);
+    setValidationErrors(check.errors);
+    setValidationWarnings(check.warnings);
+    if (!check.valid) return;
 
     let winnerId: string | undefined;
     let tie = false;
     let resultSummary = "Match Tied";
-    if (runs1 > runs2) {
+    if (inn1.runs > inn2.runs) {
       winnerId = team1Id;
-      resultSummary = `${team1?.name ?? "Team 1"} won by ${runs1 - runs2} run${runs1 - runs2 === 1 ? "" : "s"}`;
-    } else if (runs2 > runs1) {
+      resultSummary = `${team1?.name ?? "Team 1"} won by ${inn1.runs - inn2.runs} run${inn1.runs - inn2.runs === 1 ? "" : "s"}`;
+    } else if (inn2.runs > inn1.runs) {
       winnerId = team2Id;
-      const wktsLeft = Math.max(1, 10 - wkts2);
+      const wktsLeft = Math.max(1, 10 - inn2.wickets);
       resultSummary = `${team2?.name ?? "Team 2"} won by ${wktsLeft} wicket${wktsLeft === 1 ? "" : "s"}`;
     } else {
       tie = true;
     }
 
-    const resolvedMotmTeam =
-      motmTeamId ||
-      bothSquadOptions.find((o) => o.name === motmName)?.teamId ||
-      winnerId ||
-      team1Id;
+    const chosenMotm = bothSquadOptions.find((o) => o.playerId === motmPlayerId);
 
     const updated: Match = {
       ...editMatch,
@@ -279,41 +445,23 @@ export default function AdminPage() {
       tie,
       resultSummary,
       notes: notes.trim() || undefined,
-      motm: motmName.trim()
+      motm: chosenMotm
         ? {
-            player: motmName.trim(),
-            teamId: resolvedMotmTeam,
+            playerId: chosenMotm.playerId,
+            player: chosenMotm.name,
+            teamId: chosenMotm.teamId,
             performance: motmPerf.trim() || "Match-winning performance",
           }
         : undefined,
-      innings: [
-        {
-          teamId: team1Id,
-          runs: runs1,
-          wickets: wkts1,
-          overs: ballsToOvers(balls1),
-          balls: balls1,
-          allOut: allOut1,
-          extras: Math.max(0, Number(e1) || 0),
-          batting: toBattingEntries(bat1Rows),
-          bowlingByOpponent: toBowlingEntries(bowl1Rows),
-        },
-        {
-          teamId: team2Id,
-          runs: runs2,
-          wickets: wkts2,
-          overs: ballsToOvers(balls2),
-          balls: balls2,
-          allOut: allOut2,
-          extras: Math.max(0, Number(e2) || 0),
-          batting: toBattingEntries(bat2Rows),
-          bowlingByOpponent: toBowlingEntries(bowl2Rows),
-        },
-      ],
+      innings: [inn1, inn2],
     };
 
-    updateMatch(updated);
-    showToast(t.admin.savedToast);
+    updateMatch(updated, session.role ?? "live_scorer");
+    showToast(
+      check.warnings.length > 0
+        ? "Saved with audit warning (auto-backup snapshot created)."
+        : "Match saved! Auto-backup snapshot created & Standings updated."
+    );
   };
 
   const handleExport = () => {
@@ -323,26 +471,32 @@ export default function AdminPage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `npl_${data.season.id}_data.json`;
+    a.download = `npl_${data.season.id}_backup_${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
-    showToast("Exported updated tournament JSON!");
+    showToast("Exported full JSON backup!");
   };
 
   const handleImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    setImportErrors([]);
     try {
       const text = await file.text();
-      const parsed = JSON.parse(text) as TournamentData;
-      if (!parsed.teams || !parsed.matches || !parsed.season) {
-        showToast("Invalid NPL JSON format.");
+      const parsed: unknown = JSON.parse(text);
+      const check = validateTournamentBackupJson(parsed);
+      if (!check.valid || !check.data) {
+        setImportErrors(check.errors);
         return;
       }
-      replaceSeasonData(parsed);
-      showToast("Imported backup JSON successfully!");
+      replaceSeasonData(
+        check.data,
+        `Before restoring JSON file "${file.name}"`,
+        session.role ?? "super_admin"
+      );
+      showToast("Restored backup JSON cleanly! Previous state snapshotted.");
     } catch {
-      showToast("Could not parse JSON file.");
+      setImportErrors(["Could not parse JSON file. Please select a valid NPL backup."]);
     } finally {
       e.target.value = "";
     }
@@ -352,30 +506,24 @@ export default function AdminPage() {
     setSeeding(true);
     const res = await seedCloudFromJson();
     setSeeding(false);
-    if (res.ok) {
-      showToast("Firestore seeded from data/npl_season4_data.json!");
-    } else {
-      showToast(res.error ?? "Could not seed Firestore.");
-    }
+    showToast(
+      res.ok
+        ? "Firestore seeded from data/npl_season4_data.json!"
+        : res.error ?? "Could not seed Firestore."
+    );
   };
-
-  const tabs: { id: AdminTab; label: string; icon: typeof Radio }[] = [
-    { id: "scorer", label: t.admin.liveScorerTab, icon: Radio },
-    { id: "edit", label: t.admin.editMatchTab, icon: Edit3 },
-    { id: "data", label: t.admin.dataToolsTab, icon: Database },
-  ];
 
   const renderPlayerEditor = (
     label: string,
     batRows: BattingRowDraft[],
     setBatRows: React.Dispatch<React.SetStateAction<BattingRowDraft[]>>,
-    batSquad: string[],
+    batRoster: { playerId: string; fullName: string }[],
     bowlRows: BowlingRowDraft[],
     setBowlRows: React.Dispatch<React.SetStateAction<BowlingRowDraft[]>>,
-    bowlSquad: string[]
+    bowlRoster: { playerId: string; fullName: string }[]
   ) => (
     <div className="space-y-3 border-t border-[#FAF7F0]/10 pt-3">
-      {/* Batting rows */}
+      {/* Batting */}
       <div className="space-y-2">
         <div className="flex items-center justify-between">
           <span className="text-[10px] font-bold uppercase tracking-wider text-[#D4A017]">
@@ -387,7 +535,8 @@ export default function AdminPage() {
               setBatRows((prev) => [
                 ...prev,
                 {
-                  name: batSquad[0] ?? "",
+                  playerId: batRoster[0]?.playerId,
+                  name: batRoster[0]?.fullName ?? "",
                   isCustom: false,
                   runs: "0",
                   fours: "",
@@ -405,7 +554,7 @@ export default function AdminPage() {
         {batRows.map((row, idx) => (
           <div
             key={`${label}-bat-${idx}`}
-            className="grid grid-cols-[1fr_52px_46px_auto_auto] items-center gap-1.5"
+            className="grid grid-cols-[1fr_50px_44px_auto_auto] items-center gap-1.5"
           >
             {row.isCustom ? (
               <input
@@ -414,22 +563,25 @@ export default function AdminPage() {
                 value={row.name}
                 onChange={(e) =>
                   setBatRows((prev) =>
-                    prev.map((r, i) => (i === idx ? { ...r, name: e.target.value } : r))
+                    prev.map((r, i) =>
+                      i === idx ? { ...r, name: e.target.value, playerId: undefined } : r
+                    )
                   )
                 }
                 className="rounded border border-[#D4A017]/50 bg-[#081426] px-2 py-1 text-[11px] text-[#FAF7F0]"
               />
             ) : (
               <select
-                value={row.name}
+                value={row.playerId ?? ""}
                 onChange={(e) => {
                   const val = e.target.value;
+                  const found = batRoster.find((p) => p.playerId === val);
                   setBatRows((prev) =>
                     prev.map((r, i) =>
                       i === idx
                         ? val === CUSTOM_PLAYER_VALUE
-                          ? { ...r, name: "", isCustom: true }
-                          : { ...r, name: val }
+                          ? { ...r, name: "", playerId: undefined, isCustom: true }
+                          : { ...r, playerId: found?.playerId, name: found?.fullName ?? "" }
                         : r
                     )
                   );
@@ -437,9 +589,9 @@ export default function AdminPage() {
                 className="rounded border border-[#FAF7F0]/15 bg-[#081426] px-2 py-1 text-[11px] text-[#FAF7F0]"
               >
                 <option value="">Player...</option>
-                {batSquad.map((p) => (
-                  <option key={p} value={p} className="bg-[#081426]">
-                    {p}
+                {batRoster.map((p) => (
+                  <option key={p.playerId} value={p.playerId} className="bg-[#081426]">
+                    {p.fullName}
                   </option>
                 ))}
                 <option value={CUSTOM_PLAYER_VALUE} className="bg-[#081426] text-[#F2C14E]">
@@ -451,7 +603,6 @@ export default function AdminPage() {
               type="number"
               min={0}
               placeholder="R"
-              title="Runs"
               value={row.runs}
               onChange={(e) =>
                 setBatRows((prev) =>
@@ -464,7 +615,6 @@ export default function AdminPage() {
               type="number"
               min={0}
               placeholder="4s"
-              title="Fours"
               value={row.fours}
               onChange={(e) =>
                 setBatRows((prev) =>
@@ -479,9 +629,7 @@ export default function AdminPage() {
                 checked={row.notOut}
                 onChange={(e) =>
                   setBatRows((prev) =>
-                    prev.map((r, i) =>
-                      i === idx ? { ...r, notOut: e.target.checked } : r
-                    )
+                    prev.map((r, i) => (i === idx ? { ...r, notOut: e.target.checked } : r))
                   )
                 }
                 className="accent-[#D4A017]"
@@ -500,7 +648,7 @@ export default function AdminPage() {
         ))}
       </div>
 
-      {/* Bowling rows */}
+      {/* Bowling */}
       <div className="space-y-2 border-t border-[#FAF7F0]/8 pt-2.5">
         <div className="flex items-center justify-between">
           <span className="text-[10px] font-bold uppercase tracking-wider text-[#4ADE80]">
@@ -512,7 +660,8 @@ export default function AdminPage() {
               setBowlRows((prev) => [
                 ...prev,
                 {
-                  name: bowlSquad[0] ?? "",
+                  playerId: bowlRoster[0]?.playerId,
+                  name: bowlRoster[0]?.fullName ?? "",
                   isCustom: false,
                   overs: "3.0",
                   maidens: "0",
@@ -530,7 +679,7 @@ export default function AdminPage() {
         {bowlRows.map((row, idx) => (
           <div
             key={`${label}-bowl-${idx}`}
-            className="grid grid-cols-[1fr_44px_34px_42px_38px_auto] items-center gap-1"
+            className="grid grid-cols-[1fr_42px_32px_40px_36px_auto] items-center gap-1"
           >
             {row.isCustom ? (
               <input
@@ -539,22 +688,25 @@ export default function AdminPage() {
                 value={row.name}
                 onChange={(e) =>
                   setBowlRows((prev) =>
-                    prev.map((r, i) => (i === idx ? { ...r, name: e.target.value } : r))
+                    prev.map((r, i) =>
+                      i === idx ? { ...r, name: e.target.value, playerId: undefined } : r
+                    )
                   )
                 }
                 className="rounded border border-[#4ADE80]/50 bg-[#081426] px-2 py-1 text-[11px] text-[#FAF7F0]"
               />
             ) : (
               <select
-                value={row.name}
+                value={row.playerId ?? ""}
                 onChange={(e) => {
                   const val = e.target.value;
+                  const found = bowlRoster.find((p) => p.playerId === val);
                   setBowlRows((prev) =>
                     prev.map((r, i) =>
                       i === idx
                         ? val === CUSTOM_PLAYER_VALUE
-                          ? { ...r, name: "", isCustom: true }
-                          : { ...r, name: val }
+                          ? { ...r, name: "", playerId: undefined, isCustom: true }
+                          : { ...r, playerId: found?.playerId, name: found?.fullName ?? "" }
                         : r
                     )
                   );
@@ -562,9 +714,9 @@ export default function AdminPage() {
                 className="rounded border border-[#FAF7F0]/15 bg-[#081426] px-1.5 py-1 text-[11px] text-[#FAF7F0]"
               >
                 <option value="">Bowler...</option>
-                {bowlSquad.map((p) => (
-                  <option key={p} value={p} className="bg-[#081426]">
-                    {p}
+                {bowlRoster.map((p) => (
+                  <option key={p.playerId} value={p.playerId} className="bg-[#081426]">
+                    {p.fullName}
                   </option>
                 ))}
                 <option value={CUSTOM_PLAYER_VALUE} className="bg-[#081426] text-[#4ADE80]">
@@ -575,7 +727,6 @@ export default function AdminPage() {
             <input
               type="text"
               placeholder="O"
-              title="Overs"
               value={row.overs}
               onChange={(e) =>
                 setBowlRows((prev) =>
@@ -588,7 +739,6 @@ export default function AdminPage() {
               type="number"
               min={0}
               placeholder="M"
-              title="Maidens"
               value={row.maidens}
               onChange={(e) =>
                 setBowlRows((prev) =>
@@ -601,7 +751,6 @@ export default function AdminPage() {
               type="number"
               min={0}
               placeholder="R"
-              title="Runs Conceded"
               value={row.runs}
               onChange={(e) =>
                 setBowlRows((prev) =>
@@ -615,7 +764,6 @@ export default function AdminPage() {
               min={0}
               max={10}
               placeholder="W"
-              title="Wickets"
               value={row.wickets}
               onChange={(e) =>
                 setBowlRows((prev) =>
@@ -638,9 +786,150 @@ export default function AdminPage() {
     </div>
   );
 
+  // AUTH GATE
+  if (authLoading) {
+    return (
+      <div className="glass-card mx-auto max-w-md rounded-2xl p-8 text-center text-xs text-[#FAF7F0]/70">
+        Verifying admin session…
+      </div>
+    );
+  }
+
+  if (!session.authenticated || !session.role) {
+    return (
+      <div className="mx-auto max-w-lg space-y-5 py-4">
+        <div className="glass-card-elevated space-y-4 rounded-3xl p-6">
+          <div className="flex items-center gap-3">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#D4A017]/40 bg-[#D4A017]/15 text-[#F2C14E]">
+              <Lock className="h-6 w-6" />
+            </div>
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#D4A017]">
+                NPL Security Gate
+              </p>
+              <h2 className="font-display text-2xl font-bold uppercase tracking-wide text-[#FAF7F0]">
+                Admin &amp; Scorer Sign In
+              </h2>
+            </div>
+          </div>
+
+          {authError && (
+            <div className="rounded-xl border border-[#C81D25]/60 bg-[#C81D25]/20 px-3.5 py-2.5 text-xs font-semibold text-[#FCA5A5]">
+              {authError}
+            </div>
+          )}
+
+          {envAuthConfigured && (
+            <form onSubmit={handleEnvLogin} className="space-y-3">
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-[#FAF7F0]/70">
+                Admin or Scorer Password
+                <input
+                  type="password"
+                  required
+                  value={loginPassword}
+                  onChange={(e) => setLoginPassword(e.target.value)}
+                  placeholder="Enter role password"
+                  className="mt-1.5 w-full rounded-xl border border-[#FAF7F0]/15 bg-[#081426] px-3.5 py-2.5 text-sm text-[#FAF7F0] focus:border-[#D4A017] focus:outline-none"
+                />
+              </label>
+              <button
+                type="submit"
+                className="w-full cursor-pointer rounded-xl bg-[#D4A017] px-4 py-3 font-display text-sm font-bold uppercase tracking-[0.1em] text-[#081426] hover:bg-[#F2C14E]"
+              >
+                Sign In with Password
+              </button>
+            </form>
+          )}
+
+          {cloudConfigured && (
+            <form onSubmit={handleFirebaseLogin} className="space-y-3 border-t border-[#FAF7F0]/10 pt-4">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#D4A017]">
+                Firebase Auth (Email / Password)
+              </p>
+              <input
+                type="email"
+                required
+                value={fbEmail}
+                onChange={(e) => setFbEmail(e.target.value)}
+                placeholder="admin@nourish.com"
+                className="w-full rounded-xl border border-[#FAF7F0]/15 bg-[#081426] px-3.5 py-2.5 text-sm text-[#FAF7F0]"
+              />
+              <input
+                type="password"
+                required
+                value={fbPassword}
+                onChange={(e) => setFbPassword(e.target.value)}
+                placeholder="Password"
+                className="w-full rounded-xl border border-[#FAF7F0]/15 bg-[#081426] px-3.5 py-2.5 text-sm text-[#FAF7F0]"
+              />
+              <button
+                type="submit"
+                className="w-full cursor-pointer rounded-xl bg-[#1E6B3A] px-4 py-3 font-display text-sm font-bold uppercase tracking-[0.1em] text-[#FAF7F0] hover:bg-[#248247]"
+              >
+                Sign In with Firebase
+              </button>
+            </form>
+          )}
+
+          {!envAuthConfigured && !cloudConfigured && (
+            <div className="space-y-3 rounded-2xl border border-[#D4A017]/30 bg-[#081426]/80 p-4">
+              <div className="flex items-start gap-2 text-xs text-[#FAF7F0]/80">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#F2C14E]" />
+                <p>
+                  No production passwords or Firebase Auth env vars are configured yet. Choose a preview role below to test locally — set{" "}
+                  <code className="rounded bg-[#102542] px-1 text-[#F2C14E]">
+                    ADMIN_SUPER_PASSWORD
+                  </code>{" "}
+                  /{" "}
+                  <code className="rounded bg-[#102542] px-1 text-[#F2C14E]">
+                    ADMIN_SCORER_PASSWORD
+                  </code>{" "}
+                  (see <code className="text-[#F2C14E]">ADMIN_SYNC_SETUP.md</code>) before deploying publicly.
+                </p>
+              </div>
+              <div className="grid grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  id="demo-role-super-admin"
+                  onClick={() =>
+                    setSession({ authenticated: true, role: "super_admin", mode: "demo" })
+                  }
+                  className="cursor-pointer rounded-xl bg-[#D4A017] px-3 py-2.5 font-display text-xs font-bold uppercase tracking-wider text-[#081426] hover:bg-[#F2C14E]"
+                >
+                  Enter as Super Admin
+                </button>
+                <button
+                  type="button"
+                  id="demo-role-live-scorer"
+                  onClick={() =>
+                    setSession({ authenticated: true, role: "live_scorer", mode: "demo" })
+                  }
+                  className="cursor-pointer rounded-xl border border-[#FAF7F0]/20 bg-[#102542] px-3 py-2.5 font-display text-xs font-bold uppercase tracking-wider text-[#FAF7F0] hover:border-[#D4A017]/60"
+                >
+                  Enter as Live Scorer
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  const isSuperAdmin = session.role === "super_admin";
+
+  const tabs: { id: AdminTab; label: string; icon: typeof Radio; allowed: boolean }[] = [
+    { id: "scorer", label: "Scorer", icon: Radio, allowed: true },
+    { id: "edit", label: "Edit Match", icon: Edit3, allowed: true },
+    { id: "squads", label: "Squads", icon: Users, allowed: isSuperAdmin },
+    { id: "backups", label: "Backup", icon: Database, allowed: isSuperAdmin },
+  ];
+
+  const visibleTabs = tabs.filter((tb) => tb.allowed);
+
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-2">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#D4A017]">
             {data.season.label} • {t.admin.eyebrow}
@@ -648,28 +937,45 @@ export default function AdminPage() {
           <h2 className="font-display text-2xl font-bold uppercase tracking-wide text-[#FAF7F0] sm:text-3xl">
             {t.admin.title}
           </h2>
-          <p className="text-xs text-[#FAF7F0]/65">{t.admin.subtitle}</p>
+          <p className="text-xs text-[#FAF7F0]/65">
+            Role:{" "}
+            <strong className="text-[#F2C14E]">
+              {isSuperAdmin ? "Super Admin" : "Live Scorer"}
+            </strong>{" "}
+            {session.mode === "demo" ? "(Local Preview — set env passwords for prod)" : ""}
+          </p>
         </div>
 
-        <span
-          className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[10px] font-bold uppercase tracking-wider ${
-            cloudConfigured
-              ? "border-[#4ADE80]/50 bg-[#1E6B3A]/25 text-[#4ADE80]"
-              : "border-[#D4A017]/40 bg-[#081426]/80 text-[#F2C14E]"
-          }`}
-        >
-          {cloudConfigured ? (
-            <>
-              <Cloud className="h-3.5 w-3.5" />
-              {cloudSynced ? "Cloud Live Sync" : "Cloud Configured"}
-            </>
-          ) : (
-            <>
-              <CloudOff className="h-3.5 w-3.5" />
-              Local Mode
-            </>
-          )}
-        </span>
+        <div className="flex items-center gap-2">
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[10px] font-bold uppercase tracking-wider ${
+              cloudConfigured
+                ? "border-[#4ADE80]/50 bg-[#1E6B3A]/25 text-[#4ADE80]"
+                : "border-[#D4A017]/40 bg-[#081426]/80 text-[#F2C14E]"
+            }`}
+          >
+            {cloudConfigured ? (
+              <>
+                <Cloud className="h-3.5 w-3.5" />
+                {cloudSynced ? "Cloud Live" : "Cloud Ready"}
+              </>
+            ) : (
+              <>
+                <CloudOff className="h-3.5 w-3.5" />
+                Local Mode
+              </>
+            )}
+          </span>
+
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#FAF7F0]/15 bg-[#081426] px-2.5 py-1.5 font-display text-[11px] font-bold uppercase tracking-wider text-[#FAF7F0]/80 hover:border-[#C81D25]/60 hover:text-[#FCA5A5]"
+          >
+            <LogOut className="h-3.5 w-3.5" />
+            Sign Out
+          </button>
+        </div>
       </div>
 
       {toast && (
@@ -680,8 +986,12 @@ export default function AdminPage() {
       )}
 
       {/* Tabs */}
-      <div className="glass-card grid grid-cols-3 gap-1 rounded-2xl p-1.5">
-        {tabs.map((tab) => {
+      <div
+        className={`glass-card grid gap-1 rounded-2xl p-1.5 ${
+          visibleTabs.length === 4 ? "grid-cols-4" : "grid-cols-2"
+        }`}
+      >
+        {visibleTabs.map((tab) => {
           const active = activeTab === tab.id;
           const Icon = tab.icon;
           return (
@@ -690,7 +1000,7 @@ export default function AdminPage() {
               type="button"
               id={`admin-tab-${tab.id}`}
               onClick={() => setActiveTab(tab.id)}
-              className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-xl px-1.5 py-2.5 font-display text-[11px] font-bold uppercase tracking-[0.05em] transition-all sm:px-2 sm:text-xs sm:tracking-[0.07em] ${
+              className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-xl px-1.5 py-2.5 font-display text-[11px] font-bold uppercase tracking-[0.05em] transition-all sm:text-xs ${
                 active
                   ? "bg-[#D4A017] text-[#081426] shadow-md"
                   : "text-[#FAF7F0]/70 hover:text-[#FAF7F0]"
@@ -726,6 +1036,30 @@ export default function AdminPage() {
               ))}
             </select>
           </div>
+
+          {/* Scorecard Validation Banners */}
+          {validationErrors.length > 0 && (
+            <div className="space-y-1 rounded-xl border border-[#C81D25] bg-[#C81D25]/20 p-3 text-xs text-[#FCA5A5]">
+              <p className="font-display font-bold uppercase tracking-wider text-[#FAF7F0]">
+                Validation Error — Cannot Save
+              </p>
+              {validationErrors.map((err, i) => (
+                <p key={`err-${i}`}>• {err.message}</p>
+              ))}
+            </div>
+          )}
+
+          {validationWarnings.length > 0 && (
+            <div className="space-y-1 rounded-xl border border-[#D4A017]/60 bg-[#D4A017]/12 p-3 text-xs text-[#FDE68A]">
+              <p className="flex items-center gap-1.5 font-display font-bold uppercase tracking-wider text-[#F2C14E]">
+                <AlertTriangle className="h-4 w-4" />
+                Audit Notice (Non-Blocking)
+              </p>
+              {validationWarnings.map((w, i) => (
+                <p key={`warn-${i}`}>• {w.message}</p>
+              ))}
+            </div>
+          )}
 
           <div className="grid gap-4 lg:grid-cols-2">
             {/* Innings 1 */}
@@ -800,10 +1134,10 @@ export default function AdminPage() {
                 team1?.shortName ?? "Inn 1",
                 bat1Rows,
                 setBat1Rows,
-                (team1?.squad ?? []).map((p) => p.name),
+                roster1,
                 bowl1Rows,
                 setBowl1Rows,
-                (team2?.squad ?? []).map((p) => p.name)
+                roster2
               )}
             </div>
 
@@ -879,10 +1213,10 @@ export default function AdminPage() {
                 team2?.shortName ?? "Inn 2",
                 bat2Rows,
                 setBat2Rows,
-                (team2?.squad ?? []).map((p) => p.name),
+                roster2,
                 bowl2Rows,
                 setBowl2Rows,
-                (team1?.squad ?? []).map((p) => p.name)
+                roster1
               )}
             </div>
           </div>
@@ -895,20 +1229,15 @@ export default function AdminPage() {
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <select
-                value={motmName}
-                onChange={(e) => {
-                  const chosen = e.target.value;
-                  setMotmName(chosen);
-                  const found = bothSquadOptions.find((o) => o.name === chosen);
-                  if (found) setMotmTeamId(found.teamId);
-                }}
+                value={motmPlayerId}
+                onChange={(e) => setMotmPlayerId(e.target.value)}
                 className="rounded-lg border border-[#FAF7F0]/15 bg-[#081426] px-3 py-2 text-xs font-semibold text-[#FAF7F0]"
               >
                 <option value="">Select Man of the Match...</option>
-                {bothSquadOptions.map((o, idx) => (
+                {bothSquadOptions.map((o) => (
                   <option
-                    key={`${o.teamId}-${o.name}-${idx}`}
-                    value={o.name}
+                    key={o.playerId}
+                    value={o.playerId}
                     className="bg-[#081426]"
                   >
                     {o.name} ({o.teamShort})
@@ -935,101 +1264,155 @@ export default function AdminPage() {
 
           <button
             type="submit"
+            id="admin-save-edited-match-btn"
             className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#D4A017] px-4 py-3 font-display text-sm font-bold uppercase tracking-[0.1em] text-[#081426] hover:bg-[#F2C14E]"
           >
             <Save className="h-4 w-4" />
-            {t.admin.saveResult}
+            Validate &amp; Save Match (Auto-Backup)
           </button>
         </form>
       )}
 
-      {activeTab === "data" && (
-        <div className="glass-card space-y-4 rounded-2xl p-5">
-          <div>
-            <h3 className="font-display text-base font-bold uppercase tracking-wide text-[#FAF7F0]">
-              Cloud Sync, Backup &amp; Export
-            </h3>
-            <p className="mt-1 text-xs text-[#FAF7F0]/65">
-              Connect Firebase Firestore (`NEXT_PUBLIC_FIREBASE_*` env vars — see{" "}
-              <code className="rounded bg-[#081426] px-1.5 py-0.5 text-[#F2C14E]">
-                ADMIN_SYNC_SETUP.md
-              </code>
-              ) so saving from `/admin` updates every viewer&apos;s phone live on Vercel. Without env vars, edits persist automatically in localStorage.
-            </p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <span className="inline-flex items-center gap-2 rounded-lg border border-[#FAF7F0]/10 bg-[#081426]/80 px-3 py-1.5 text-xs">
-                <span
-                  className={`h-2 w-2 rounded-full ${
-                    hasCustomEdits ? "bg-[#4ADE80]" : "bg-[#D4A017]"
-                  }`}
-                />
-                {hasCustomEdits
-                  ? "Custom updates active"
-                  : "Using verified Season 4 JSON"}
-              </span>
-              {cloudMessage && (
-                <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#D4A017]/30 bg-[#D4A017]/10 px-3 py-1.5 text-xs text-[#F2C14E]">
-                  {cloudMessage}
+      {activeTab === "squads" && isSuperAdmin && <SquadManager />}
+
+      {activeTab === "backups" && isSuperAdmin && (
+        <div className="space-y-4">
+          {/* Manual Export / Import / Cloud Seed */}
+          <div className="glass-card space-y-4 rounded-2xl p-5">
+            <div>
+              <h3 className="flex items-center gap-2 font-display text-base font-bold uppercase tracking-wide text-[#FAF7F0]">
+                <ShieldCheck className="h-4.5 w-4.5 text-[#D4A017]" />
+                Backup, Restore &amp; Cloud Sync
+              </h3>
+              <p className="mt-1 text-xs text-[#FAF7F0]/65">
+                Every match save or squad update automatically creates a timestamped snapshot below (last 10 kept). Export full JSON backups regularly for zero-data-loss protection.
+              </p>
+              <div className="mt-2.5 flex flex-wrap gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#FAF7F0]/10 bg-[#081426]/80 px-3 py-1 text-xs">
+                  <span className={`h-2 w-2 rounded-full ${hasCustomEdits ? "bg-[#4ADE80]" : "bg-[#D4A017]"}`} />
+                  {hasCustomEdits ? "Custom updates active" : "Verified Season 4 v2.0 baseline"}
                 </span>
-              )}
+                <span className="rounded-lg border border-[#FAF7F0]/10 bg-[#081426]/80 px-3 py-1 font-mono text-[11px] text-[#D4A017]">
+                  {(data.players ?? []).length} central players • {data.matches.filter((m) => m.status === "completed").length}/{data.matches.length} completed
+                </span>
+                {cloudMessage && (
+                  <span className="rounded-lg border border-[#D4A017]/30 bg-[#D4A017]/10 px-3 py-1 text-xs text-[#F2C14E]">
+                    {cloudMessage}
+                  </span>
+                )}
+              </div>
+            </div>
+
+            {importErrors.length > 0 && (
+              <div className="space-y-1 rounded-xl border border-[#C81D25] bg-[#C81D25]/20 p-3 text-xs text-[#FCA5A5]">
+                <p className="font-bold text-[#FAF7F0]">Import Rejected — Schema Validation Failed:</p>
+                {importErrors.map((err, i) => (
+                  <p key={`imp-err-${i}`}>• {err}</p>
+                ))}
+              </div>
+            )}
+
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <button
+                type="button"
+                id="admin-export-json-btn"
+                onClick={handleExport}
+                className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#D4A017]/50 bg-[#D4A017]/15 px-4 py-3 font-display text-xs font-bold uppercase tracking-wider text-[#F2C14E] hover:bg-[#D4A017] hover:text-[#081426]"
+              >
+                <Download className="h-4 w-4" />
+                Export Full Backup
+              </button>
+
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#FAF7F0]/20 bg-[#081426] px-4 py-3 font-display text-xs font-bold uppercase tracking-wider text-[#FAF7F0] hover:border-[#D4A017]/50"
+              >
+                <Upload className="h-4 w-4" />
+                Import / Restore JSON
+              </button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="application/json"
+                onChange={handleImport}
+                className="hidden"
+              />
+
+              <button
+                type="button"
+                disabled={!cloudConfigured || seeding}
+                onClick={handleSeedCloud}
+                className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#4ADE80]/50 bg-[#1E6B3A]/25 px-4 py-3 font-display text-xs font-bold uppercase tracking-wider text-[#4ADE80] hover:bg-[#1E6B3A] hover:text-[#FAF7F0] disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <Cloud className="h-4 w-4" />
+                {seeding ? "Seeding..." : "Seed DB from JSON"}
+              </button>
+
+              <button
+                type="button"
+                disabled={!hasCustomEdits}
+                onClick={() => {
+                  resetSeasonData();
+                  showToast("Reset to verified Season 4 JSON (snapshot saved first).");
+                }}
+                className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#C81D25]/50 bg-[#C81D25]/15 px-4 py-3 font-display text-xs font-bold uppercase tracking-wider text-[#F87171] hover:bg-[#C81D25] hover:text-[#FAF7F0] disabled:cursor-not-allowed disabled:opacity-35"
+              >
+                <RotateCcw className="h-4 w-4" />
+                Reset to Default
+              </button>
             </div>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <button
-              type="button"
-              id="admin-seed-cloud-btn"
-              disabled={!cloudConfigured || seeding}
-              onClick={handleSeedCloud}
-              className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#4ADE80]/50 bg-[#1E6B3A]/25 px-4 py-3 font-display text-xs font-bold uppercase tracking-wider text-[#4ADE80] hover:bg-[#1E6B3A] hover:text-[#FAF7F0] disabled:cursor-not-allowed disabled:opacity-40"
-              title={
-                cloudConfigured
-                  ? "Push data/npl_season4_data.json to Firestore"
-                  : "Add NEXT_PUBLIC_FIREBASE_* env vars first"
-              }
-            >
-              <Cloud className="h-4 w-4" />
-              {seeding ? "Seeding..." : "Seed DB from JSON"}
-            </button>
+          {/* Rolling 10-Snapshot History */}
+          <div className="glass-card overflow-hidden rounded-2xl">
+            <div className="flex items-center justify-between border-b border-[#FAF7F0]/10 bg-[#081426]/65 px-4 py-3">
+              <div className="flex items-center gap-2">
+                <History className="h-4 w-4 text-[#D4A017]" />
+                <h4 className="font-display text-sm font-bold uppercase tracking-wider text-[#FAF7F0]">
+                  Automatic Snapshots ({backups.length}/10)
+                </h4>
+              </div>
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-[#FAF7F0]/50">
+                1-Click Rollback
+              </span>
+            </div>
 
-            <button
-              type="button"
-              id="admin-export-json-btn"
-              onClick={handleExport}
-              className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#D4A017]/50 bg-[#D4A017]/15 px-4 py-3 font-display text-xs font-bold uppercase tracking-wider text-[#F2C14E] hover:bg-[#D4A017] hover:text-[#081426]"
-            >
-              <Download className="h-4 w-4" />
-              Export Updated JSON
-            </button>
-
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#FAF7F0]/20 bg-[#081426] px-4 py-3 font-display text-xs font-bold uppercase tracking-wider text-[#FAF7F0] hover:border-[#D4A017]/50"
-            >
-              <Upload className="h-4 w-4" />
-              {t.admin.importJson}
-            </button>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="application/json"
-              onChange={handleImport}
-              className="hidden"
-            />
-
-            <button
-              type="button"
-              disabled={!hasCustomEdits}
-              onClick={() => {
-                resetSeasonData();
-                showToast("Reset to verified default Season 4 data.");
-              }}
-              className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#C81D25]/50 bg-[#C81D25]/15 px-4 py-3 font-display text-xs font-bold uppercase tracking-wider text-[#F87171] hover:bg-[#C81D25] hover:text-[#FAF7F0] disabled:cursor-not-allowed disabled:opacity-35"
-            >
-              <RotateCcw className="h-4 w-4" />
-              {t.admin.resetData}
-            </button>
+            {backups.length === 0 ? (
+              <p className="px-4 py-6 text-center text-xs text-[#FAF7F0]/55">
+                No snapshots yet. A timestamped backup is captured automatically before every match save or squad edit.
+              </p>
+            ) : (
+              <div className="divide-y divide-[#FAF7F0]/8">
+                {backups.map((snap) => (
+                  <div
+                    key={snap.id}
+                    className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 hover:bg-[#FAF7F0]/[0.03]"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-[#FAF7F0]">{snap.reason}</p>
+                      <p className="text-[11px] text-[#FAF7F0]/55">
+                        {formatMatchDate(snap.createdAt.slice(0, 10))} •{" "}
+                        {new Date(snap.createdAt).toLocaleTimeString()} • by{" "}
+                        <span className="uppercase">{snap.actorRole}</span>
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (restoreSnapshot(snap.id)) {
+                          showToast("Rolled back to selected snapshot!");
+                        }
+                      }}
+                      className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#D4A017]/40 bg-[#D4A017]/12 px-3 py-1.5 font-display text-[11px] font-bold uppercase tracking-wider text-[#F2C14E] hover:bg-[#D4A017] hover:text-[#081426]"
+                    >
+                      <RotateCcw className="h-3 w-3" />
+                      Rollback
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       )}

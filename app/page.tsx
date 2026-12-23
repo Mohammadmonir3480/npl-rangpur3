@@ -23,6 +23,7 @@ import { StandingsTable } from "@/components/StandingsTable";
 import { ScorecardModal } from "@/components/ScorecardModal";
 import { ShareButton } from "@/components/ShareButton";
 import { buildStandingsShareText } from "@/lib/share";
+import { selectFeaturedMatch } from "@/lib/tournamentEngine";
 import type { Match } from "@/types/tournament";
 
 export default function HomePage() {
@@ -34,11 +35,7 @@ export default function HomePage() {
     .filter((m) => m.status === "completed")
     .sort((a, b) => b.matchNumber - a.matchNumber);
 
-  const upcomingMatches = data.matches
-    .filter((m) => m.status === "upcoming")
-    .sort((a, b) => a.matchNumber - b.matchNumber);
-
-  const nextMatch = upcomingMatches[0];
+  const nextMatch = selectFeaturedMatch(data.matches);
   const latestResult = completedMatches[0];
 
   const nextTeam1 = nextMatch ? getTeamById(data, nextMatch.team1Id) : undefined;
@@ -171,12 +168,15 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* Live Countdown */}
-            {nextMatch.isoDateTime && (
-              <div className="mx-auto max-w-md">
-                <CountdownTimer targetIso={nextMatch.isoDateTime} />
-              </div>
-            )}
+            {/* Live BST Countdown */}
+            <div className="mx-auto max-w-md text-center">
+              <CountdownTimer
+                targetIso={nextMatch.isoDateTime}
+                date={nextMatch.date}
+                time={nextMatch.time}
+                status={nextMatch.status}
+              />
+            </div>
 
             {/* Date / Time / Venue Footer */}
             <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 border-t border-[#FAF7F0]/12 pt-4 text-xs text-[#FAF7F0]/80">

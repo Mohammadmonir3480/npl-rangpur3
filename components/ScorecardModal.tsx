@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Award, CalendarDays, Info, MapPin, X } from "lucide-react";
 import { Match, Team, TournamentData } from "@/types/tournament";
 import { getTeamById } from "@/lib/seasons";
+import { resolvePlayerName } from "@/lib/playerRegistry";
 import { formatMatchDate, formatMatchTime, padMatchNumber } from "@/lib/format";
 import { TeamBadge } from "./TeamBadge";
 
@@ -194,7 +195,11 @@ export function ScorecardModal({ match, data, onClose }: ScorecardModalProps) {
                   </p>
                   <p className="font-display text-lg font-extrabold leading-tight">
                     <span className="bg-gradient-to-r from-[#FFD700] via-[#FF7A00] to-[#00E5FF] bg-clip-text text-transparent drop-shadow-[0_1px_6px_rgba(255,180,0,0.28)]">
-                      {match.motm.player}
+                      {resolvePlayerName(
+                        data.players,
+                        match.motm.playerId,
+                        match.motm.player
+                      )}
                     </span>
                     {motmTeam && (
                       <span className="ml-2 text-xs font-medium text-[#FAF7F0]/70">
@@ -269,7 +274,7 @@ export function ScorecardModal({ match, data, onClose }: ScorecardModalProps) {
                             <div className="min-w-0">
                               <div className="flex flex-wrap items-center gap-1.5">
                                 <span className="font-medium text-[#FAF7F0]">
-                                  {b.name}
+                                  {resolvePlayerName(data.players, b.playerId, b.name)}
                                   {b.notOut && (
                                     <span className="ml-0.5 text-[#D4A017]">*</span>
                                   )}
@@ -373,7 +378,11 @@ export function ScorecardModal({ match, data, onClose }: ScorecardModalProps) {
                                 className={`grid ${gridCols} items-center gap-1 px-4 py-2.5 text-sm`}
                               >
                                 <span className="truncate font-medium text-[#FAF7F0]">
-                                  {bowler.name}
+                                  {resolvePlayerName(
+                                    data.players,
+                                    bowler.playerId,
+                                    bowler.name
+                                  )}
                                 </span>
                                 {hasOvers && (
                                   <span className="text-right font-display text-xs tabular-nums text-[#FAF7F0]/75 sm:text-sm">

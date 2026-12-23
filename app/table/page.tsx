@@ -1,16 +1,24 @@
 "use client";
 
+import { useState } from "react";
 import Image from "next/image";
-import { Calculator, Info, ShieldCheck, Trophy } from "lucide-react";
+import { Calculator, Eye, Info, ShieldCheck, Trophy } from "lucide-react";
 import { useSeason } from "@/components/SeasonProvider";
 import { StandingsTable } from "@/components/StandingsTable";
 import { TeamBadge } from "@/components/TeamBadge";
 import { ShareButton } from "@/components/ShareButton";
 import { buildStandingsShareText } from "@/lib/share";
+import { generatePlayoffFixtures } from "@/lib/tournamentEngine";
 
 export default function TablePage() {
   const { data, standings, t } = useSeason();
+  const [previewPlayoffs, setPreviewPlayoffs] = useState(true);
   const shareText = buildStandingsShareText(data, standings);
+  const { leagueComplete, fixtures: playoffFixtures } = generatePlayoffFixtures(
+    standings,
+    data.matches,
+    previewPlayoffs
+  );
 
   return (
     <div className="space-y-6">
@@ -42,7 +50,7 @@ export default function TablePage() {
         topQualifiers={data.season.topQualifiers}
       />
 
-      {/* Playoff Scenario Preview with Official NPL Trophy */}
+      {/* Playoff Scenario Preview with Official NPL Trophy & Auto Fixtures */}
       <section className="glass-card-elevated relative overflow-hidden rounded-2xl p-4 sm:p-6" aria-label="Playoff scenario">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
           <div className="relative mx-auto flex h-32 w-28 shrink-0 items-center justify-center sm:mx-0 sm:h-40 sm:w-32">
@@ -69,9 +77,23 @@ export default function TablePage() {
                   {t.table.playoffBracket}
                 </h3>
               </div>
-              <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#D4A017]">
-                Four Teams • One Trophy • One Champion
-              </span>
+              <button
+                type="button"
+                id="toggle-playoff-preview"
+                onClick={() => setPreviewPlayoffs((v) => !v)}
+                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-[10px] font-bold uppercase tracking-[0.1em] transition-colors ${
+                  previewPlayoffs || leagueComplete
+                    ? "border-[#D4A017]/60 bg-[#D4A017]/20 text-[#F2C14E]"
+                    : "border-[#FAF7F0]/15 bg-[#081426] text-[#FAF7F0]/65"
+                }`}
+              >
+                <Eye className="h-3 w-3" />
+                {leagueComplete
+                  ? "Locked (League Done)"
+                  : previewPlayoffs
+                  ? "Projected Matchups: ON"
+                  : "Preview Projected"}
+              </button>
             </div>
 
             <div className="grid gap-3 sm:grid-cols-3">
@@ -96,7 +118,7 @@ export default function TablePage() {
                     <TeamBadge team={row.team} size="md" />
                     <div className="min-w-0">
                       <p className="truncate text-sm font-bold text-[#FAF7F0]">
-                        {row.team.name.replace("Nourish ", "")}
+                        {row.team.name}
                       </p>
                       <p className="text-[11px] tabular-nums text-[#FAF7F0]/60">
                         {row.points} Pts • {row.nrrFormatted}
@@ -106,9 +128,35 @@ export default function TablePage() {
                 </div>
               ))}
             </div>
+
+            {/* Auto-Generated Playoff Fixtures (Matches 13–16) */}
+            <div className="grid gap-2 border-t border-[#FAF7F0]/10 pt-3 sm:grid-cols-2">
+              {playoffFixtures.map((fx) => (
+                <div
+                  key={fx.matchId}
+                  className={`rounded-xl border px-3 py-2 text-xs ${
+                    fx.stage === "final"
+                      ? "border-[#D4A017]/45 bg-[#D4A017]/10"
+                      : "border-[#FAF7F0]/10 bg-[#081426]/70"
+                  }`}
+                >
+                  <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-[#D4A017]">
+                    <span>Match {fx.matchNumber} • {fx.leg}</span>
+                    {!leagueComplete && previewPlayoffs && (
+                      <span className="text-[#FAF7F0]/45">PREVIEW</span>
+                    )}
+                  </div>
+                  <p className="mt-0.5 font-semibold text-[#FAF7F0]">
+                    {fx.team1Label} <span className="text-[#D4A017]">vs</span> {fx.team2Label}
+                  </p>
+                  <p className="text-[10px] text-[#FAF7F0]/55">{fx.description}</p>
+                </div>
+              ))}
+            </div>
+
             {standings[3] && (
               <p className="text-xs text-[#FAF7F0]/65">
-                Bubble watch: <strong className="text-[#FAF7F0]">{standings[3].team.name}</strong> ({standings[3].points} pts, {standings[3].nrrFormatted}) trails #{standings[2].rank} {standings[2].team.name.replace("Nourish ", "")} ({standings[2].points} pts, {standings[2].nrrFormatted}) for the final playoff berth.
+                Bubble watch: <strong className="text-[#FAF7F0]">{standings[3].team.name}</strong> ({standings[3].points} pts, {standings[3].nrrFormatted}) trails #{standings[2].rank} {standings[2].team.name} ({standings[2].points} pts, {standings[2].nrrFormatted}) for the final playoff berth.
               </p>
             )}
           </div>

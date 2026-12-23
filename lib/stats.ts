@@ -1,6 +1,13 @@
+import type { CentralPlayer } from "@/types/cricket";
 import type { Team, TournamentData } from "@/types/tournament";
+import {
+  buildPlayerId,
+  findPlayerIdInTeam,
+  resolvePlayerName,
+} from "./playerRegistry";
 
 export interface BatterStat {
+  playerId: string;
   key: string;
   name: string;
   team: Team;
@@ -14,6 +21,7 @@ export interface BatterStat {
 }
 
 export interface BowlerStat {
+  playerId: string;
   key: string;
   name: string;
   team: Team;
@@ -31,6 +39,7 @@ export interface BowlerStat {
 }
 
 export interface MotmStat {
+  playerId: string;
   key: string;
   player: string;
   team: Team;
@@ -54,6 +63,7 @@ export interface TournamentRecords {
     opponent: Team;
   } | null;
   highestIndividual: {
+    playerId: string;
     player: string;
     team: Team;
     runs: number;
@@ -61,6 +71,7 @@ export interface TournamentRecords {
     matchNumber: number;
   } | null;
   bestBowling: {
+    playerId: string;
     player: string;
     team: Team;
     wickets: number;
@@ -103,66 +114,21 @@ function ballsToOversStr(balls: number): string {
   return `${Math.floor(safe / 6)}.${safe % 6}`;
 }
 
-/**
- * Strip "(C)" / "(c)" captain suffix and normalize known spelling variants
- * strictly within the same teamId so Masud (Egg) [NSK] and Masud (Sec.) [NR]
- * remain separate players!
- */
-export function normalizePlayerKey(name: string, teamId: string): string {
-  const cleaned = name
-    .trim()
-    .replace(/\s*\(c\)\s*$/i, "")
-    .replace(/\s+/g, " ")
-    .toLowerCase();
-
-  // Explicit team-scoped variant merging
-  if (teamId === "strikers") {
-    if (cleaned === "lalit" || cleaned === "lalit roy") return "lalit roy";
-  }
-  if (teamId === "super-kings") {
-    if (cleaned === "masud" || cleaned === "masud (egg)") return "masud (egg)";
-    if (cleaned === "somoresh") return "somores";
-    if (cleaned === "nazmul" || cleaned === "najmul") return "nazmul";
-  }
-  if (teamId === "thunderbolt") {
-    if (cleaned === "anupam" || cleaned === "anupam roy") return "anupam roy";
-    if (cleaned === "jual" || cleaned === "juwel" || cleaned === "jewel") return "juwel";
-    if (cleaned === "sadequl") return "sadekul";
-  }
-  if (teamId === "royals") {
-    if (cleaned === "masud" || cleaned === "masud (sec.)" || cleaned === "masud (sec)") {
-      return "masud (sec.)";
-    }
-    if (cleaned === "roton" || cleaned === "raton") return "raton";
-    if (cleaned === "sibu" || cleaned === "shibu") return "shibu";
-    if (cleaned === "imran" || cleaned === "imran khan") return "imran khan";
-  }
-  return cleaned;
-}
-
-function displayPlayerName(name: string, teamId: string): string {
-  const key = normalizePlayerKey(name, teamId);
-  const canonicalDisplay: Record<string, Record<string, string>> = {
-    strikers: { "lalit roy": "Lalit Roy" },
-    "super-kings": { "masud (egg)": "Masud (Egg)", somores: "Somores", nazmul: "Nazmul" },
-    thunderbolt: { "anupam roy": "Anupam Roy", juwel: "Juwel", sadekul: "Sadekul" },
-    royals: {
-      "masud (sec.)": "Masud (Sec.)",
-      raton: "Raton",
-      shibu: "Shibu",
-      "imran khan": "Imran Khan",
-    },
-  };
+function resolveId(
+  players: CentralPlayer[],
+  teamId: string,
+  explicitId: string | undefined,
+  fallbackName: string
+): string {
+  if (explicitId) return explicitId;
   return (
-    canonicalDisplay[teamId]?.[key] ??
-    name
-      .trim()
-      .replace(/\s*\(c\)\s*$/i, "")
-      .replace(/\s+/g, " ")
+    findPlayerIdInTeam(players, teamId, fallbackName) ??
+    buildPlayerId(fallbackName, teamId)
   );
 }
 
 export function computeTournamentStats(data: TournamentData): ComputedStats {
+  const players = data.players ?? [];
   const teamMap = new Map<string, Team>(data.teams.map((t) => [t.id, t]));
   const battersMap = new Map<string, BatterStat>();
   const bowlersMap = new Map<
@@ -187,15 +153,21 @@ export function computeTournamentStats(data: TournamentData): ComputedStats {
     const t1 = match.team1Id ? teamMap.get(match.team1Id) : undefined;
     const t2 = match.team2Id ? teamMap.get(match.team2Id) : undefined;
 
-    // Man of the Match aggregation
+    // Man of the Match (keyed by permanent playerId)
     if (match.motm) {
       const mTeam = teamMap.get(match.motm.teamId);
       if (mTeam) {
-        const cName = normalizePlayerKey(match.motm.player, mTeam.id);
-        const key = `${mTeam.id}::${cName}`;
-        const existing = motmMap.get(key) ?? {
-          key,
-          player: displayPlayerName(match.motm.player, mTeam.id),
+        const pid = resolveId(
+          players,
+          mTeam.id,
+          match.motm.playerId,
+          match.motm.player
+        );
+        const displayName = resolvePlayerName(players, pid, match.motm.player);
+        const existing = motmMap.get(pid) ?? {
+          playerId: pid,
+          key: pid,
+          player: displayName,
           team: mTeam,
           awards: 0,
           performances: [],
@@ -204,7 +176,7 @@ export function computeTournamentStats(data: TournamentData): ComputedStats {
         existing.performances.push(
           `M${String(match.matchNumber).padStart(2, "0")}: ${match.motm.performance}`
         );
-        motmMap.set(key, existing);
+        motmMap.set(pid, existing);
       }
     }
 
@@ -254,13 +226,14 @@ export function computeTournamentStats(data: TournamentData): ComputedStats {
         };
       }
 
-      // Batting entries
+      // Batting entries keyed by permanent playerId
       for (const b of inn.batting) {
-        const cName = normalizePlayerKey(b.name, batTeam.id);
-        const key = `${batTeam.id}::${cName}`;
-        const existing = battersMap.get(key) ?? {
-          key,
-          name: displayPlayerName(b.name, batTeam.id),
+        const pid = resolveId(players, batTeam.id, b.playerId, b.name);
+        const displayName = resolvePlayerName(players, pid, b.name);
+        const existing = battersMap.get(pid) ?? {
+          playerId: pid,
+          key: pid,
+          name: displayName,
           team: batTeam,
           runs: 0,
           innings: 0,
@@ -287,15 +260,18 @@ export function computeTournamentStats(data: TournamentData): ComputedStats {
           existing.highestScore = b.runs;
           existing.highestNotOut = Boolean(b.notOut);
         }
-        battersMap.set(key, existing);
+        battersMap.set(pid, existing);
 
         if (
           !highestIndividual ||
           b.runs > highestIndividual.runs ||
-          (b.runs === highestIndividual.runs && b.notOut && !highestIndividual.notOut)
+          (b.runs === highestIndividual.runs &&
+            b.notOut &&
+            !highestIndividual.notOut)
         ) {
           highestIndividual = {
-            player: displayPlayerName(b.name, batTeam.id),
+            playerId: pid,
+            player: displayName,
             team: batTeam,
             runs: b.runs,
             notOut: Boolean(b.notOut),
@@ -304,13 +280,14 @@ export function computeTournamentStats(data: TournamentData): ComputedStats {
         }
       }
 
-      // Bowling entries (by opposing team)
+      // Bowling entries keyed by permanent playerId
       for (const bw of inn.bowlingByOpponent) {
-        const cName = normalizePlayerKey(bw.name, bowlTeam.id);
-        const key = `${bowlTeam.id}::${cName}`;
-        const existing = bowlersMap.get(key) ?? {
-          key,
-          name: displayPlayerName(bw.name, bowlTeam.id),
+        const pid = resolveId(players, bowlTeam.id, bw.playerId, bw.name);
+        const displayName = resolvePlayerName(players, pid, bw.name);
+        const existing = bowlersMap.get(pid) ?? {
+          playerId: pid,
+          key: pid,
+          name: displayName,
           team: bowlTeam,
           wickets: 0,
           runsConceded: 0,
@@ -358,7 +335,7 @@ export function computeTournamentStats(data: TournamentData): ComputedStats {
           existing.bestWickets = bw.wickets;
           existing.bestRuns = bw.runs;
         }
-        bowlersMap.set(key, existing);
+        bowlersMap.set(pid, existing);
 
         if (
           !bestBowling ||
@@ -368,7 +345,8 @@ export function computeTournamentStats(data: TournamentData): ComputedStats {
             (bestBowling.runs === undefined || bw.runs < bestBowling.runs))
         ) {
           bestBowling = {
-            player: displayPlayerName(bw.name, bowlTeam.id),
+            playerId: pid,
+            player: displayName,
             team: bowlTeam,
             wickets: bw.wickets,
             runs: bw.runs,

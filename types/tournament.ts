@@ -1,5 +1,7 @@
 export type MatchStage = "league" | "playoff" | "final";
-export type MatchStatus = "completed" | "live" | "upcoming";
+export type MatchStatus = "completed" | "live" | "upcoming" | "scheduled";
+
+import type { CentralPlayer } from "./cricket";
 
 export interface LeagueInfo {
   id: string;
@@ -37,6 +39,7 @@ export interface SeasonMeta {
 }
 
 export interface Player {
+  playerId?: string;
   name: string;
   role?: string;
   isCaptain?: boolean;
@@ -49,6 +52,7 @@ export interface Team {
   logo?: string;
   captain: string;
   captainBn: string;
+  captainPlayerId?: string;
   colors: {
     primary: string;
     secondary: string;
@@ -57,6 +61,7 @@ export interface Team {
 }
 
 export interface BattingEntry {
+  playerId?: string;
   name: string;
   runs: number;
   notOut?: boolean;
@@ -67,6 +72,7 @@ export interface BattingEntry {
 }
 
 export interface BowlingEntry {
+  playerId?: string;
   name: string;
   overs?: string;
   maidens?: number;
@@ -89,6 +95,7 @@ export interface Innings {
 }
 
 export interface MotmInfo {
+  playerId?: string;
   player: string;
   teamId: string;
   performance: string;
@@ -123,6 +130,7 @@ export interface TournamentData {
   league: LeagueInfo;
   season: SeasonMeta;
   teams: Team[];
+  players?: CentralPlayer[];
   matches: Match[];
 }
 

@@ -8,6 +8,13 @@ import {
   type Firestore,
   type Unsubscribe,
 } from "firebase/firestore";
+import {
+  getAuth,
+  signInWithEmailAndPassword,
+  signOut,
+  type Auth,
+} from "firebase/auth";
+import type { AdminRole } from "@/types/cricket";
 import type { TournamentData } from "@/types/tournament";
 
 const firebaseConfig = {
@@ -30,16 +37,72 @@ export function isFirebaseConfigured(): boolean {
 
 let cachedApp: FirebaseApp | null = null;
 let cachedDb: Firestore | null = null;
+let cachedAuth: Auth | null = null;
 
-function getDb(): Firestore | null {
+function ensureApp(): FirebaseApp | null {
   if (!isFirebaseConfigured()) return null;
   if (!cachedApp) {
     cachedApp = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
   }
-  if (!cachedDb) {
-    cachedDb = getFirestore(cachedApp);
-  }
+  return cachedApp;
+}
+
+function getDb(): Firestore | null {
+  const app = ensureApp();
+  if (!app) return null;
+  if (!cachedDb) cachedDb = getFirestore(app);
   return cachedDb;
+}
+
+function getFirebaseAuth(): Auth | null {
+  const app = ensureApp();
+  if (!app) return null;
+  if (!cachedAuth) cachedAuth = getAuth(app);
+  return cachedAuth;
+}
+
+export function resolveFirebaseRole(email?: string | null): AdminRole {
+  if (!email) return "live_scorer";
+  const lower = email.trim().toLowerCase();
+  const superList = (process.env.NEXT_PUBLIC_SUPER_ADMIN_EMAILS ?? "")
+    .split(",")
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean);
+  if (superList.length === 0 || superList.includes(lower)) {
+    return "super_admin";
+  }
+  return "live_scorer";
+}
+
+export async function signInAdminFirebase(
+  email: string,
+  password: string
+): Promise<{ ok: boolean; email?: string; role?: AdminRole; error?: string }> {
+  const auth = getFirebaseAuth();
+  if (!auth) return { ok: false, error: "Firebase Auth is not configured." };
+  try {
+    const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
+    return {
+      ok: true,
+      email: cred.user.email ?? email.trim(),
+      role: resolveFirebaseRole(cred.user.email),
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : "Firebase sign-in failed.",
+    };
+  }
+}
+
+export async function signOutAdminFirebase(): Promise<void> {
+  const auth = getFirebaseAuth();
+  if (!auth) return;
+  try {
+    await signOut(auth);
+  } catch {
+    // Ignore sign-out errors
+  }
 }
 
 const COLLECTION = "npl_tournaments";
@@ -69,7 +132,6 @@ export async function saveSeasonToCloud(
   const db = getDb();
   if (!db) return { ok: false, error: "Firebase not configured" };
   try {
-    // Strip undefined fields so Firestore accepts the payload cleanly
     const sanitized = JSON.parse(JSON.stringify(data)) as TournamentData;
     await setDoc(doc(db, COLLECTION, seasonId), {
       ...sanitized,

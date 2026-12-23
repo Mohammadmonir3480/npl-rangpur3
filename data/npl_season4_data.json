@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "1.0.0",
+  "schemaVersion": "2.0.0",
   "league": {
     "id": "npl",
     "name": "Nourish Premier League",
@@ -44,45 +44,80 @@
       },
       "squad": [
         {
+          "playerId": "pl_lalit_roy",
           "name": "Lalit Roy",
-          "role": "Captain",
+          "role": "All-Rounder",
           "isCaptain": true
         },
         {
-          "name": "Ismail"
+          "playerId": "pl_ismail",
+          "name": "Ismail",
+          "role": "All-Rounder",
+          "isCaptain": false
         },
         {
-          "name": "Saikat"
+          "playerId": "pl_saikat",
+          "name": "Saikat",
+          "role": "All-Rounder",
+          "isCaptain": false
         },
         {
-          "name": "Monir"
+          "playerId": "pl_monir",
+          "name": "Monir",
+          "role": "Batter",
+          "isCaptain": false
         },
         {
-          "name": "Siam"
+          "playerId": "pl_siam",
+          "name": "Siam",
+          "role": "All-Rounder",
+          "isCaptain": false
         },
         {
-          "name": "Karyum"
+          "playerId": "pl_karyum",
+          "name": "Karyum",
+          "role": "Batter",
+          "isCaptain": false
         },
         {
-          "name": "Amirul"
+          "playerId": "pl_amirul",
+          "name": "Amirul",
+          "role": "All-Rounder",
+          "isCaptain": false
         },
         {
-          "name": "Alom"
+          "playerId": "pl_alom",
+          "name": "Alom",
+          "role": "All-Rounder",
+          "isCaptain": false
         },
         {
-          "name": "Ershadul"
+          "playerId": "pl_ershadul",
+          "name": "Ershadul",
+          "role": "Batter",
+          "isCaptain": false
         },
         {
-          "name": "Abdullah"
+          "playerId": "pl_abdullah",
+          "name": "Abdullah",
+          "role": "All-Rounder",
+          "isCaptain": false
         },
         {
-          "name": "Faruk"
+          "playerId": "pl_faruk",
+          "name": "Faruk",
+          "role": "All-Rounder",
+          "isCaptain": false
         },
         {
-          "name": "Sadab"
+          "playerId": "pl_sadab",
+          "name": "Sadab",
+          "role": "Bowler",
+          "isCaptain": false
         }
       ],
-      "logo": "/images/teams/strikers.png"
+      "logo": "/images/teams/strikers.png",
+      "captainPlayerId": "pl_lalit_roy"
     },
     {
       "id": "super-kings",
@@ -96,42 +131,74 @@
       },
       "squad": [
         {
+          "playerId": "pl_nazmul",
           "name": "Nazmul",
-          "role": "Captain",
+          "role": "Batter",
           "isCaptain": true
         },
         {
-          "name": "Ashraful"
+          "playerId": "pl_ashraful",
+          "name": "Ashraful",
+          "role": "All-Rounder",
+          "isCaptain": false
         },
         {
-          "name": "Ataur"
+          "playerId": "pl_ataur",
+          "name": "Ataur",
+          "role": "All-Rounder",
+          "isCaptain": false
         },
         {
-          "name": "Somores"
+          "playerId": "pl_somores",
+          "name": "Somores",
+          "role": "Batter",
+          "isCaptain": false
         },
         {
-          "name": "Masud (Egg)"
+          "playerId": "pl_masud_egg",
+          "name": "Masud (Egg)",
+          "role": "All-Rounder",
+          "isCaptain": false
         },
         {
-          "name": "Joydeb"
+          "playerId": "pl_joydeb",
+          "name": "Joydeb",
+          "role": "All-Rounder",
+          "isCaptain": false
         },
         {
-          "name": "Labu"
+          "playerId": "pl_labu",
+          "name": "Labu",
+          "role": "Batter",
+          "isCaptain": false
         },
         {
-          "name": "Olikanto"
+          "playerId": "pl_olikanto",
+          "name": "Olikanto",
+          "role": "Batter",
+          "isCaptain": false
         },
         {
-          "name": "Jafor"
+          "playerId": "pl_jafor",
+          "name": "Jafor",
+          "role": "All-Rounder",
+          "isCaptain": false
         },
         {
-          "name": "Sabuj Ali"
+          "playerId": "pl_sabuj_ali",
+          "name": "Sabuj Ali",
+          "role": "All-Rounder",
+          "isCaptain": false
         },
         {
-          "name": "Anisur"
+          "playerId": "pl_anisur",
+          "name": "Anisur",
+          "role": "All-Rounder",
+          "isCaptain": false
         }
       ],
-      "logo": "/images/teams/super-kings.png"
+      "logo": "/images/teams/super-kings.png",
+      "captainPlayerId": "pl_nazmul"
     },
     {
       "id": "thunderbolt",
@@ -145,42 +212,74 @@
       },
       "squad": [
         {
+          "playerId": "pl_anupam_roy",
           "name": "Anupam Roy",
-          "role": "Captain",
+          "role": "All-Rounder",
           "isCaptain": true
         },
         {
-          "name": "Sadekul"
+          "playerId": "pl_sadekul",
+          "name": "Sadekul",
+          "role": "All-Rounder",
+          "isCaptain": false
         },
         {
-          "name": "Juwel"
+          "playerId": "pl_juwel",
+          "name": "Juwel",
+          "role": "All-Rounder",
+          "isCaptain": false
         },
         {
-          "name": "Midul"
+          "playerId": "pl_midul",
+          "name": "Midul",
+          "role": "All-Rounder",
+          "isCaptain": false
         },
         {
-          "name": "Saurav"
+          "playerId": "pl_saurav",
+          "name": "Saurav",
+          "role": "All-Rounder",
+          "isCaptain": false
         },
         {
-          "name": "Islam"
+          "playerId": "pl_islam",
+          "name": "Islam",
+          "role": "Batter",
+          "isCaptain": false
         },
         {
-          "name": "Kamol"
+          "playerId": "pl_kamol",
+          "name": "Kamol",
+          "role": "All-Rounder",
+          "isCaptain": false
         },
         {
-          "name": "Chattra"
+          "playerId": "pl_chattra",
+          "name": "Chattra",
+          "role": "Batter",
+          "isCaptain": false
         },
         {
-          "name": "Robiul"
+          "playerId": "pl_robiul",
+          "name": "Robiul",
+          "role": "Batter",
+          "isCaptain": false
         },
         {
-          "name": "Fahim"
+          "playerId": "pl_fahim",
+          "name": "Fahim",
+          "role": "Batter",
+          "isCaptain": false
         },
         {
-          "name": "Jibon"
+          "playerId": "pl_jibon",
+          "name": "Jibon",
+          "role": "All-Rounder",
+          "isCaptain": false
         }
       ],
-      "logo": "/images/teams/thunderbolt.png"
+      "logo": "/images/teams/thunderbolt.png",
+      "captainPlayerId": "pl_anupam_roy"
     },
     {
       "id": "royals",
@@ -194,42 +293,74 @@
       },
       "squad": [
         {
+          "playerId": "pl_imran_khan",
           "name": "Imran Khan",
-          "role": "Captain",
+          "role": "Batter",
           "isCaptain": true
         },
         {
-          "name": "Mitu"
+          "playerId": "pl_mitu",
+          "name": "Mitu",
+          "role": "All-Rounder",
+          "isCaptain": false
         },
         {
-          "name": "Mannan"
+          "playerId": "pl_mannan",
+          "name": "Mannan",
+          "role": "Batter",
+          "isCaptain": false
         },
         {
-          "name": "Shibu"
+          "playerId": "pl_shibu",
+          "name": "Shibu",
+          "role": "All-Rounder",
+          "isCaptain": false
         },
         {
-          "name": "Raton"
+          "playerId": "pl_raton",
+          "name": "Raton",
+          "role": "All-Rounder",
+          "isCaptain": false
         },
         {
-          "name": "Masud (Sec.)"
+          "playerId": "pl_masud_sec",
+          "name": "Masud (Sec.)",
+          "role": "Batter",
+          "isCaptain": false
         },
         {
-          "name": "Mamun"
+          "playerId": "pl_mamun",
+          "name": "Mamun",
+          "role": "Batter",
+          "isCaptain": false
         },
         {
-          "name": "Sujon"
+          "playerId": "pl_sujon",
+          "name": "Sujon",
+          "role": "All-Rounder",
+          "isCaptain": false
         },
         {
-          "name": "Ilias"
+          "playerId": "pl_ilias",
+          "name": "Ilias",
+          "role": "Batter",
+          "isCaptain": false
         },
         {
-          "name": "Nirmol"
+          "playerId": "pl_nirmol",
+          "name": "Nirmol",
+          "role": "All-Rounder",
+          "isCaptain": false
         },
         {
-          "name": "Profullo"
+          "playerId": "pl_profullo",
+          "name": "Profullo",
+          "role": "Batter",
+          "isCaptain": false
         }
       ],
-      "logo": "/images/teams/royals.png"
+      "logo": "/images/teams/royals.png",
+      "captainPlayerId": "pl_imran_khan"
     }
   ],
   "matches": [
@@ -250,7 +381,8 @@
       "motm": {
         "player": "Ashraful",
         "teamId": "super-kings",
-        "performance": "50* & 1/1 in 2.0 ov (1M)"
+        "performance": "50* & 1/1 in 2.0 ov (1M)",
+        "playerId": "pl_ashraful"
       },
       "notes": "Ataur claimed a sensational 6/9 in 2.5 overs.",
       "innings": [
@@ -266,35 +398,42 @@
             {
               "name": "Ashraful",
               "runs": 50,
-              "notOut": true
+              "notOut": true,
+              "playerId": "pl_ashraful"
             },
             {
               "name": "Nazmul",
-              "runs": 13
+              "runs": 13,
+              "playerId": "pl_nazmul"
             },
             {
               "name": "Ataur",
-              "runs": 6
+              "runs": 6,
+              "playerId": "pl_ataur"
             },
             {
               "name": "Somores",
-              "runs": 6
+              "runs": 6,
+              "playerId": "pl_somores"
             },
             {
               "name": "Masud",
-              "runs": 1
+              "runs": 1,
+              "playerId": "pl_masud_egg"
             }
           ],
           "bowlingByOpponent": [
             {
               "name": "Sujon",
               "wickets": 2,
-              "runs": 20
+              "runs": 20,
+              "playerId": "pl_sujon"
             },
             {
               "name": "Roton",
               "wickets": 1,
-              "runs": 12
+              "runs": 12,
+              "playerId": "pl_raton"
             }
           ],
           "scorecardPartial": true
@@ -309,19 +448,23 @@
           "batting": [
             {
               "name": "Imran Khan",
-              "runs": 9
+              "runs": 9,
+              "playerId": "pl_imran_khan"
             },
             {
               "name": "Mamun",
-              "runs": 8
+              "runs": 8,
+              "playerId": "pl_mamun"
             },
             {
               "name": "Sujon",
-              "runs": 8
+              "runs": 8,
+              "playerId": "pl_sujon"
             },
             {
               "name": "Masud",
-              "runs": 4
+              "runs": 4,
+              "playerId": "pl_masud_sec"
             }
           ],
           "bowlingByOpponent": [
@@ -329,25 +472,29 @@
               "name": "Ataur",
               "overs": "2.5",
               "wickets": 6,
-              "runs": 9
+              "runs": 9,
+              "playerId": "pl_ataur"
             },
             {
               "name": "Joydeb",
               "maidens": 2,
               "wickets": 2,
-              "runs": 8
+              "runs": 8,
+              "playerId": "pl_joydeb"
             },
             {
               "name": "Ashraful",
               "overs": "2.0",
               "maidens": 1,
               "wickets": 1,
-              "runs": 1
+              "runs": 1,
+              "playerId": "pl_ashraful"
             },
             {
               "name": "Masud",
               "wickets": 1,
-              "runs": 11
+              "runs": 11,
+              "playerId": "pl_masud_egg"
             }
           ],
           "scorecardPartial": true
@@ -408,7 +555,8 @@
       "motm": {
         "player": "Lalit Roy",
         "teamId": "strikers",
-        "performance": "27 runs"
+        "performance": "27 runs",
+        "playerId": "pl_lalit_roy"
       },
       "innings": [
         {
@@ -421,7 +569,8 @@
           "batting": [
             {
               "name": "Nazmul",
-              "runs": 13
+              "runs": 13,
+              "playerId": "pl_nazmul"
             }
           ],
           "bowlingByOpponent": [],
@@ -437,7 +586,8 @@
           "batting": [
             {
               "name": "Lalit Roy",
-              "runs": 27
+              "runs": 27,
+              "playerId": "pl_lalit_roy"
             }
           ],
           "bowlingByOpponent": [],
@@ -537,7 +687,8 @@
       "motm": {
         "player": "Sadekul",
         "teamId": "thunderbolt",
-        "performance": "14 runs & 4/8 in 3.0 ov"
+        "performance": "14 runs & 4/8 in 3.0 ov",
+        "playerId": "pl_sadekul"
       },
       "innings": [
         {
@@ -550,11 +701,13 @@
           "batting": [
             {
               "name": "Anupam Roy",
-              "runs": 18
+              "runs": 18,
+              "playerId": "pl_anupam_roy"
             },
             {
               "name": "Sadekul",
-              "runs": 14
+              "runs": 14,
+              "playerId": "pl_sadekul"
             }
           ],
           "bowlingByOpponent": [],
@@ -573,21 +726,25 @@
               "name": "Sadekul",
               "overs": "3.0",
               "wickets": 4,
-              "runs": 8
+              "runs": 8,
+              "playerId": "pl_sadekul"
             },
             {
               "name": "Juwel",
               "wickets": 2,
-              "runs": 6
+              "runs": 6,
+              "playerId": "pl_juwel"
             },
             {
               "name": "Midul",
               "wickets": 1,
-              "runs": 5
+              "runs": 5,
+              "playerId": "pl_midul"
             },
             {
               "name": "Anupam Roy",
-              "wickets": 1
+              "wickets": 1,
+              "playerId": "pl_anupam_roy"
             }
           ],
           "scorecardPartial": true
@@ -611,7 +768,8 @@
       "motm": {
         "player": "Ashraful",
         "teamId": "super-kings",
-        "performance": "15 runs & 3/10 in 3.0 ov"
+        "performance": "15 runs & 3/10 in 3.0 ov",
+        "playerId": "pl_ashraful"
       },
       "notes": "Joydeb bowled a miserly spell of 1/2 in 3.0 overs with 2 maidens.",
       "innings": [
@@ -626,60 +784,72 @@
           "batting": [
             {
               "name": "Nazmul",
-              "runs": 15
+              "runs": 15,
+              "playerId": "pl_nazmul"
             },
             {
               "name": "Ashraful",
-              "runs": 15
+              "runs": 15,
+              "playerId": "pl_ashraful"
             },
             {
               "name": "Ataur",
-              "runs": 0
+              "runs": 0,
+              "playerId": "pl_ataur"
             },
             {
               "name": "Somores",
-              "runs": 8
+              "runs": 8,
+              "playerId": "pl_somores"
             },
             {
               "name": "Masud (Egg)",
-              "runs": 4
+              "runs": 4,
+              "playerId": "pl_masud_egg"
             },
             {
               "name": "Joydeb",
-              "runs": 4
+              "runs": 4,
+              "playerId": "pl_joydeb"
             },
             {
               "name": "Labu",
-              "runs": 0
+              "runs": 0,
+              "playerId": "pl_labu"
             },
             {
               "name": "Olikanto",
               "runs": 4,
-              "notOut": true
+              "notOut": true,
+              "playerId": "pl_olikanto"
             }
           ],
           "bowlingByOpponent": [
             {
               "name": "Mitu",
               "wickets": 3,
-              "runs": 22
+              "runs": 22,
+              "playerId": "pl_mitu"
             },
             {
               "name": "Shibu",
               "maidens": 1,
               "wickets": 2,
-              "runs": 5
+              "runs": 5,
+              "playerId": "pl_shibu"
             },
             {
               "name": "Sujon",
               "maidens": 1,
               "wickets": 1,
-              "runs": 14
+              "runs": 14,
+              "playerId": "pl_sujon"
             },
             {
               "name": "Raton",
               "wickets": 1,
-              "runs": 24
+              "runs": 24,
+              "playerId": "pl_raton"
             }
           ]
         },
@@ -694,35 +864,43 @@
           "batting": [
             {
               "name": "Imran Khan",
-              "runs": 5
+              "runs": 5,
+              "playerId": "pl_imran_khan"
             },
             {
               "name": "Mitu",
-              "runs": 12
+              "runs": 12,
+              "playerId": "pl_mitu"
             },
             {
               "name": "Mannan",
-              "runs": 1
+              "runs": 1,
+              "playerId": "pl_mannan"
             },
             {
               "name": "Shibu",
-              "runs": 3
+              "runs": 3,
+              "playerId": "pl_shibu"
             },
             {
               "name": "Raton",
-              "runs": 0
+              "runs": 0,
+              "playerId": "pl_raton"
             },
             {
               "name": "Sujon",
-              "runs": 4
+              "runs": 4,
+              "playerId": "pl_sujon"
             },
             {
               "name": "Ilias",
-              "runs": 0
+              "runs": 0,
+              "playerId": "pl_ilias"
             },
             {
               "name": "Profullo",
-              "runs": 0
+              "runs": 0,
+              "playerId": "pl_profullo"
             }
           ],
           "bowlingByOpponent": [
@@ -730,26 +908,30 @@
               "name": "Ashraful",
               "overs": "3.0",
               "wickets": 3,
-              "runs": 10
+              "runs": 10,
+              "playerId": "pl_ashraful"
             },
             {
               "name": "Masud",
               "maidens": 1,
               "wickets": 2,
-              "runs": 9
+              "runs": 9,
+              "playerId": "pl_masud_egg"
             },
             {
               "name": "Ataur",
               "maidens": 1,
               "wickets": 2,
-              "runs": 11
+              "runs": 11,
+              "playerId": "pl_ataur"
             },
             {
               "name": "Joydeb",
               "overs": "3.0",
               "maidens": 2,
               "wickets": 1,
-              "runs": 2
+              "runs": 2,
+              "playerId": "pl_joydeb"
             }
           ]
         }
@@ -772,7 +954,8 @@
       "motm": {
         "player": "Monir",
         "teamId": "strikers",
-        "performance": "40* (9 fours, 4 ones)"
+        "performance": "40* (9 fours, 4 ones)",
+        "playerId": "pl_monir"
       },
       "highlightTag": "Qualified Strikers",
       "innings": [
@@ -787,15 +970,18 @@
           "batting": [
             {
               "name": "Lalit Roy",
-              "runs": 0
+              "runs": 0,
+              "playerId": "pl_lalit_roy"
             },
             {
               "name": "Ismail",
-              "runs": 0
+              "runs": 0,
+              "playerId": "pl_ismail"
             },
             {
               "name": "Saikat",
-              "runs": 4
+              "runs": 4,
+              "playerId": "pl_saikat"
             },
             {
               "name": "Monir",
@@ -803,20 +989,24 @@
               "notOut": true,
               "notes": "9 fours, 4 ones",
               "fours": 9,
-              "ones": 4
+              "ones": 4,
+              "playerId": "pl_monir"
             },
             {
               "name": "Karyum",
-              "runs": 0
+              "runs": 0,
+              "playerId": "pl_karyum"
             },
             {
               "name": "Alom",
-              "runs": 1
+              "runs": 1,
+              "playerId": "pl_alom"
             },
             {
               "name": "Ershadul",
               "runs": 5,
-              "notOut": true
+              "notOut": true,
+              "playerId": "pl_ershadul"
             }
           ],
           "bowlingByOpponent": [
@@ -824,28 +1014,33 @@
               "name": "Sadekul",
               "maidens": 1,
               "wickets": 2,
-              "runs": 7
+              "runs": 7,
+              "playerId": "pl_sadekul"
             },
             {
               "name": "Anupam Roy",
               "maidens": 1,
               "wickets": 0,
-              "runs": 10
+              "runs": 10,
+              "playerId": "pl_anupam_roy"
             },
             {
               "name": "Midul",
               "wickets": 0,
-              "runs": 26
+              "runs": 26,
+              "playerId": "pl_midul"
             },
             {
               "name": "Juwel",
               "wickets": 0,
-              "runs": 23
+              "runs": 23,
+              "playerId": "pl_juwel"
             },
             {
               "name": "Kamol",
               "wickets": 0,
-              "runs": 1
+              "runs": 1,
+              "playerId": "pl_kamol"
             }
           ]
         },
@@ -860,60 +1055,72 @@
           "batting": [
             {
               "name": "Sadekul",
-              "runs": 16
+              "runs": 16,
+              "playerId": "pl_sadekul"
             },
             {
               "name": "Anupam Roy",
-              "runs": 1
+              "runs": 1,
+              "playerId": "pl_anupam_roy"
             },
             {
               "name": "Juwel",
-              "runs": 10
+              "runs": 10,
+              "playerId": "pl_juwel"
             },
             {
               "name": "Midul",
-              "runs": 0
+              "runs": 0,
+              "playerId": "pl_midul"
             },
             {
               "name": "Kamol",
-              "runs": 8
+              "runs": 8,
+              "playerId": "pl_kamol"
             },
             {
               "name": "Chattra",
               "runs": 0,
-              "notOut": true
+              "notOut": true,
+              "playerId": "pl_chattra"
             },
             {
               "name": "Fahim",
-              "runs": 4
+              "runs": 4,
+              "playerId": "pl_fahim"
             }
           ],
           "bowlingByOpponent": [
             {
               "name": "Alom",
               "wickets": 3,
-              "runs": 12
+              "runs": 12,
+              "playerId": "pl_alom"
             },
             {
               "name": "Saikat",
               "wickets": 2,
-              "runs": 19
+              "runs": 19,
+              "playerId": "pl_saikat"
             },
             {
               "name": "Ismail",
               "wickets": 0,
-              "runs": 8
+              "runs": 8,
+              "playerId": "pl_ismail"
             },
             {
               "name": "Lalit Roy",
               "maidens": 1,
               "wickets": 0,
-              "runs": 10
+              "runs": 10,
+              "playerId": "pl_lalit_roy"
             },
             {
               "name": "Sadab",
               "wickets": 0,
-              "runs": 5
+              "runs": 5,
+              "playerId": "pl_sadab"
             }
           ]
         }
@@ -938,7 +1145,8 @@
       "motm": {
         "player": "Imran Khan",
         "teamId": "royals",
-        "performance": "48* (10x4, 8x1) — Unbeaten Captain's Knock (83% of team total)"
+        "performance": "48* (10x4, 8x1) — Unbeaten Captain's Knock (83% of team total)",
+        "playerId": "pl_imran_khan"
       },
       "innings": [
         {
@@ -955,48 +1163,56 @@
               "runs": 9,
               "fours": 2,
               "ones": 1,
-              "dismissal": "b Shibu"
+              "dismissal": "b Shibu",
+              "playerId": "pl_sadekul"
             },
             {
               "name": "Anupam Roy (C)",
               "runs": 2,
               "fours": 0,
               "ones": 2,
-              "dismissal": "b Mitu"
+              "dismissal": "b Mitu",
+              "playerId": "pl_anupam_roy"
             },
             {
               "name": "Juwel",
               "runs": 14,
               "fours": 3,
               "ones": 2,
-              "dismissal": "b Raton"
+              "dismissal": "b Raton",
+              "playerId": "pl_juwel"
             },
             {
               "name": "Midul",
               "runs": 0,
-              "dismissal": "b Raton"
+              "dismissal": "b Raton",
+              "playerId": "pl_midul"
             },
             {
               "name": "Islam",
               "runs": 0,
-              "dismissal": "b Sujon"
+              "dismissal": "b Sujon",
+              "playerId": "pl_islam"
             },
             {
               "name": "Kamol",
               "runs": 0,
-              "dismissal": "b Mitu"
+              "dismissal": "b Mitu",
+              "playerId": "pl_kamol"
             },
             {
               "name": "Chattra",
               "runs": 9,
               "fours": 2,
               "ones": 1,
-              "dismissal": "b Shibu"
+              "dismissal": "b Shibu",
+              "playerId": "pl_chattra"
             },
             {
               "name": "Robiul",
               "runs": 9,
-              "dismissal": "b Sujon"
+              "dismissal": "b Sujon",
+              "playerId": "pl_robiul"
             },
             {
               "name": "Fahim",
@@ -1004,7 +1220,8 @@
               "notOut": true,
               "fours": 1,
               "ones": 0,
-              "dismissal": "Not Out"
+              "dismissal": "Not Out",
+              "playerId": "pl_fahim"
             }
           ],
           "bowlingByOpponent": [
@@ -1014,7 +1231,8 @@
               "maidens": 1,
               "runs": 4,
               "wickets": 2,
-              "economy": 1.33
+              "economy": 1.33,
+              "playerId": "pl_raton"
             },
             {
               "name": "Shibu",
@@ -1022,7 +1240,8 @@
               "maidens": 0,
               "runs": 20,
               "wickets": 2,
-              "economy": 6.67
+              "economy": 6.67,
+              "playerId": "pl_shibu"
             },
             {
               "name": "Sujon",
@@ -1030,7 +1249,8 @@
               "maidens": 0,
               "runs": 12,
               "wickets": 2,
-              "economy": 4.0
+              "economy": 4,
+              "playerId": "pl_sujon"
             },
             {
               "name": "Mitu",
@@ -1038,7 +1258,8 @@
               "maidens": 0,
               "runs": 21,
               "wickets": 2,
-              "economy": 7.0
+              "economy": 7,
+              "playerId": "pl_mitu"
             }
           ]
         },
@@ -1057,23 +1278,27 @@
               "notOut": true,
               "fours": 10,
               "ones": 8,
-              "dismissal": "Not Out"
+              "dismissal": "Not Out",
+              "playerId": "pl_imran_khan"
             },
             {
               "name": "Mitu",
               "runs": 0,
-              "dismissal": "b Sadekul"
+              "dismissal": "b Sadekul",
+              "playerId": "pl_mitu"
             },
             {
               "name": "Shibu",
               "runs": 0,
-              "dismissal": "b Midul"
+              "dismissal": "b Midul",
+              "playerId": "pl_shibu"
             },
             {
               "name": "Mamun",
               "runs": 4,
               "fours": 1,
-              "dismissal": "Run Out"
+              "dismissal": "Run Out",
+              "playerId": "pl_mamun"
             }
           ],
           "bowlingByOpponent": [
@@ -1083,7 +1308,8 @@
               "maidens": 0,
               "runs": 15,
               "wickets": 1,
-              "economy": 5.0
+              "economy": 5,
+              "playerId": "pl_sadekul"
             },
             {
               "name": "Anupam Roy",
@@ -1091,7 +1317,8 @@
               "maidens": 0,
               "runs": 23,
               "wickets": 0,
-              "economy": 7.67
+              "economy": 7.67,
+              "playerId": "pl_anupam_roy"
             },
             {
               "name": "Midul",
@@ -1099,7 +1326,8 @@
               "maidens": 0,
               "runs": 15,
               "wickets": 1,
-              "economy": 5.0
+              "economy": 5,
+              "playerId": "pl_midul"
             },
             {
               "name": "Juwel",
@@ -1107,7 +1335,8 @@
               "maidens": 1,
               "runs": 5,
               "wickets": 0,
-              "economy": 3.0
+              "economy": 3,
+              "playerId": "pl_juwel"
             }
           ]
         }
@@ -1203,6 +1432,475 @@
       "team1Label": "Finalist 1",
       "team2Label": "Finalist 2",
       "highlightTag": "Championship Final"
+    }
+  ],
+  "players": [
+    {
+      "playerId": "pl_lalit_roy",
+      "fullName": "Lalit Roy",
+      "aliases": [
+        "Lalit",
+        "Lalit Roy (C)",
+        "Lalit Roy"
+      ],
+      "teamId": "strikers",
+      "role": "All-Rounder",
+      "isCaptain": true
+    },
+    {
+      "playerId": "pl_ismail",
+      "fullName": "Ismail",
+      "aliases": [
+        "Ismail"
+      ],
+      "teamId": "strikers",
+      "role": "All-Rounder",
+      "isCaptain": false
+    },
+    {
+      "playerId": "pl_saikat",
+      "fullName": "Saikat",
+      "aliases": [
+        "Saikat"
+      ],
+      "teamId": "strikers",
+      "role": "All-Rounder",
+      "isCaptain": false
+    },
+    {
+      "playerId": "pl_monir",
+      "fullName": "Monir",
+      "aliases": [
+        "Monir"
+      ],
+      "teamId": "strikers",
+      "role": "Batter",
+      "isCaptain": false
+    },
+    {
+      "playerId": "pl_siam",
+      "fullName": "Siam",
+      "aliases": [
+        "Siam"
+      ],
+      "teamId": "strikers",
+      "role": "All-Rounder",
+      "isCaptain": false
+    },
+    {
+      "playerId": "pl_karyum",
+      "fullName": "Karyum",
+      "aliases": [
+        "Karyum"
+      ],
+      "teamId": "strikers",
+      "role": "Batter",
+      "isCaptain": false
+    },
+    {
+      "playerId": "pl_amirul",
+      "fullName": "Amirul",
+      "aliases": [
+        "Amirul"
+      ],
+      "teamId": "strikers",
+      "role": "All-Rounder",
+      "isCaptain": false
+    },
+    {
+      "playerId": "pl_alom",
+      "fullName": "Alom",
+      "aliases": [
+        "Alom"
+      ],
+      "teamId": "strikers",
+      "role": "All-Rounder",
+      "isCaptain": false
+    },
+    {
+      "playerId": "pl_ershadul",
+      "fullName": "Ershadul",
+      "aliases": [
+        "Ershadul"
+      ],
+      "teamId": "strikers",
+      "role": "Batter",
+      "isCaptain": false
+    },
+    {
+      "playerId": "pl_abdullah",
+      "fullName": "Abdullah",
+      "aliases": [
+        "Abdullah"
+      ],
+      "teamId": "strikers",
+      "role": "All-Rounder",
+      "isCaptain": false
+    },
+    {
+      "playerId": "pl_faruk",
+      "fullName": "Faruk",
+      "aliases": [
+        "Faruk"
+      ],
+      "teamId": "strikers",
+      "role": "All-Rounder",
+      "isCaptain": false
+    },
+    {
+      "playerId": "pl_sadab",
+      "fullName": "Sadab",
+      "aliases": [
+        "Sadab"
+      ],
+      "teamId": "strikers",
+      "role": "Bowler",
+      "isCaptain": false
+    },
+    {
+      "playerId": "pl_nazmul",
+      "fullName": "Nazmul",
+      "aliases": [
+        "Nazmul",
+        "Nazmul (C)",
+        "Najmul"
+      ],
+      "teamId": "super-kings",
+      "role": "Batter",
+      "isCaptain": true
+    },
+    {
+      "playerId": "pl_ashraful",
+      "fullName": "Ashraful",
+      "aliases": [
+        "Ashraful"
+      ],
+      "teamId": "super-kings",
+      "role": "All-Rounder",
+      "isCaptain": false
+    },
+    {
+      "playerId": "pl_ataur",
+      "fullName": "Ataur",
+      "aliases": [
+        "Ataur"
+      ],
+      "teamId": "super-kings",
+      "role": "All-Rounder",
+      "isCaptain": false
+    },
+    {
+      "playerId": "pl_somores",
+      "fullName": "Somores",
+      "aliases": [
+        "Somores",
+        "Somoresh"
+      ],
+      "teamId": "super-kings",
+      "role": "Batter",
+      "isCaptain": false
+    },
+    {
+      "playerId": "pl_masud_egg",
+      "fullName": "Masud (Egg)",
+      "aliases": [
+        "Masud",
+        "Masud (Egg)"
+      ],
+      "teamId": "super-kings",
+      "role": "All-Rounder",
+      "isCaptain": false
+    },
+    {
+      "playerId": "pl_joydeb",
+      "fullName": "Joydeb",
+      "aliases": [
+        "Joydeb"
+      ],
+      "teamId": "super-kings",
+      "role": "All-Rounder",
+      "isCaptain": false
+    },
+    {
+      "playerId": "pl_labu",
+      "fullName": "Labu",
+      "aliases": [
+        "Labu"
+      ],
+      "teamId": "super-kings",
+      "role": "Batter",
+      "isCaptain": false
+    },
+    {
+      "playerId": "pl_olikanto",
+      "fullName": "Olikanto",
+      "aliases": [
+        "Olikanto"
+      ],
+      "teamId": "super-kings",
+      "role": "Batter",
+      "isCaptain": false
+    },
+    {
+      "playerId": "pl_jafor",
+      "fullName": "Jafor",
+      "aliases": [
+        "Jafor"
+      ],
+      "teamId": "super-kings",
+      "role": "All-Rounder",
+      "isCaptain": false
+    },
+    {
+      "playerId": "pl_sabuj_ali",
+      "fullName": "Sabuj Ali",
+      "aliases": [
+        "Sabuj Ali"
+      ],
+      "teamId": "super-kings",
+      "role": "All-Rounder",
+      "isCaptain": false
+    },
+    {
+      "playerId": "pl_anisur",
+      "fullName": "Anisur",
+      "aliases": [
+        "Anisur"
+      ],
+      "teamId": "super-kings",
+      "role": "All-Rounder",
+      "isCaptain": false
+    },
+    {
+      "playerId": "pl_anupam_roy",
+      "fullName": "Anupam Roy",
+      "aliases": [
+        "Anupam",
+        "Anupam Roy (C)",
+        "Anupam Roy"
+      ],
+      "teamId": "thunderbolt",
+      "role": "All-Rounder",
+      "isCaptain": true
+    },
+    {
+      "playerId": "pl_sadekul",
+      "fullName": "Sadekul",
+      "aliases": [
+        "Sadekul",
+        "Sadequl"
+      ],
+      "teamId": "thunderbolt",
+      "role": "All-Rounder",
+      "isCaptain": false
+    },
+    {
+      "playerId": "pl_juwel",
+      "fullName": "Juwel",
+      "aliases": [
+        "Juwel",
+        "Jual",
+        "Jewel"
+      ],
+      "teamId": "thunderbolt",
+      "role": "All-Rounder",
+      "isCaptain": false
+    },
+    {
+      "playerId": "pl_midul",
+      "fullName": "Midul",
+      "aliases": [
+        "Midul"
+      ],
+      "teamId": "thunderbolt",
+      "role": "All-Rounder",
+      "isCaptain": false
+    },
+    {
+      "playerId": "pl_saurav",
+      "fullName": "Saurav",
+      "aliases": [
+        "Saurav"
+      ],
+      "teamId": "thunderbolt",
+      "role": "All-Rounder",
+      "isCaptain": false
+    },
+    {
+      "playerId": "pl_islam",
+      "fullName": "Islam",
+      "aliases": [
+        "Islam"
+      ],
+      "teamId": "thunderbolt",
+      "role": "Batter",
+      "isCaptain": false
+    },
+    {
+      "playerId": "pl_kamol",
+      "fullName": "Kamol",
+      "aliases": [
+        "Kamol"
+      ],
+      "teamId": "thunderbolt",
+      "role": "All-Rounder",
+      "isCaptain": false
+    },
+    {
+      "playerId": "pl_chattra",
+      "fullName": "Chattra",
+      "aliases": [
+        "Chattra"
+      ],
+      "teamId": "thunderbolt",
+      "role": "Batter",
+      "isCaptain": false
+    },
+    {
+      "playerId": "pl_robiul",
+      "fullName": "Robiul",
+      "aliases": [
+        "Robiul"
+      ],
+      "teamId": "thunderbolt",
+      "role": "Batter",
+      "isCaptain": false
+    },
+    {
+      "playerId": "pl_fahim",
+      "fullName": "Fahim",
+      "aliases": [
+        "Fahim"
+      ],
+      "teamId": "thunderbolt",
+      "role": "Batter",
+      "isCaptain": false
+    },
+    {
+      "playerId": "pl_jibon",
+      "fullName": "Jibon",
+      "aliases": [
+        "Jibon"
+      ],
+      "teamId": "thunderbolt",
+      "role": "All-Rounder",
+      "isCaptain": false
+    },
+    {
+      "playerId": "pl_imran_khan",
+      "fullName": "Imran Khan",
+      "aliases": [
+        "Imran",
+        "Imran Khan (C)",
+        "Imran Khan"
+      ],
+      "teamId": "royals",
+      "role": "Batter",
+      "isCaptain": true
+    },
+    {
+      "playerId": "pl_mitu",
+      "fullName": "Mitu",
+      "aliases": [
+        "Mitu"
+      ],
+      "teamId": "royals",
+      "role": "All-Rounder",
+      "isCaptain": false
+    },
+    {
+      "playerId": "pl_mannan",
+      "fullName": "Mannan",
+      "aliases": [
+        "Mannan"
+      ],
+      "teamId": "royals",
+      "role": "Batter",
+      "isCaptain": false
+    },
+    {
+      "playerId": "pl_shibu",
+      "fullName": "Shibu",
+      "aliases": [
+        "Shibu",
+        "Sibu"
+      ],
+      "teamId": "royals",
+      "role": "All-Rounder",
+      "isCaptain": false
+    },
+    {
+      "playerId": "pl_raton",
+      "fullName": "Raton",
+      "aliases": [
+        "Raton",
+        "Roton"
+      ],
+      "teamId": "royals",
+      "role": "All-Rounder",
+      "isCaptain": false
+    },
+    {
+      "playerId": "pl_masud_sec",
+      "fullName": "Masud (Sec.)",
+      "aliases": [
+        "Masud",
+        "Masud (Sec.)",
+        "Masud (Sec)"
+      ],
+      "teamId": "royals",
+      "role": "Batter",
+      "isCaptain": false
+    },
+    {
+      "playerId": "pl_mamun",
+      "fullName": "Mamun",
+      "aliases": [
+        "Mamun"
+      ],
+      "teamId": "royals",
+      "role": "Batter",
+      "isCaptain": false
+    },
+    {
+      "playerId": "pl_sujon",
+      "fullName": "Sujon",
+      "aliases": [
+        "Sujon"
+      ],
+      "teamId": "royals",
+      "role": "All-Rounder",
+      "isCaptain": false
+    },
+    {
+      "playerId": "pl_ilias",
+      "fullName": "Ilias",
+      "aliases": [
+        "Ilias"
+      ],
+      "teamId": "royals",
+      "role": "Batter",
+      "isCaptain": false
+    },
+    {
+      "playerId": "pl_nirmol",
+      "fullName": "Nirmol",
+      "aliases": [
+        "Nirmol"
+      ],
+      "teamId": "royals",
+      "role": "All-Rounder",
+      "isCaptain": false
+    },
+    {
+      "playerId": "pl_profullo",
+      "fullName": "Profullo",
+      "aliases": [
+        "Profullo"
+      ],
+      "teamId": "royals",
+      "role": "Batter",
+      "isCaptain": false
     }
   ]
 }
